@@ -39,6 +39,7 @@
     <div class="ust-sol">
       <a class="geri-link" href="index.html">← Kapıya dön</a>
       <a class="geri-link" href="panel.html">👩‍🏫 Panel</a>
+      <a class="geri-link" href="etkinlik-gonder.html">➕ Etkinlik gönder</a>
     </div>
     <div class="ust-sag">
       <span class="marka">
@@ -51,88 +52,99 @@
   <main class="sayfa" id="icerik">
     <div class="sayfa-bas">
       <h1>Kullanım <span>kılavuzu</span></h1>
-      <p>Öğrenci girişinden etkinlik oluşturmaya kadar tüm adımlar. Kısa tutuldu; her başlık tek bir işi anlatır.</p>
+      <p>Kodla girişten etkinlik eklemeye kadar tüm adımlar. Kısa tutuldu; her başlık tek bir işi anlatır.</p>
     </div>
 
     <div class="kilavuz-duzen">
       <aside class="kart icindekiler" style="padding:12px">
         <b style="font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--yazi-ince);display:block;padding:4px 10px 6px">İçindekiler</b>
-        <a href="#ogrenci">Öğrenci girişi</a>
-        <a href="#havuz">Etkinlik havuzu</a>
-        <a href="#panel">Öğretmen paneli</a>
-        <a href="#olustur">Etkinlik oluşturma</a>
-        <a href="#kodlar">Aylık kodlar</a>
-        <a href="#gonder">Etkinlik gönderme</a>
+        <a href="#ogrenci">1. Kodla giriş</a>
+        <a href="#havuz">2. Etkinlik havuzu</a>
+        <a href="#baslat">3. Etkinliği başlatma</a>
+        <a href="#ekle">4. Etkinlik ekleme</a>
+        <a href="#panel">5. Öğretmen paneli</a>
+        <a href="#kodlar">6. Aylık kodlar</a>
         <a href="#sss">Sık sorulan sorular</a>
       </aside>
 
       <div>
         <section class="kart bolum" id="ogrenci">
-          <h2>🎓 Öğrenci girişi</h2>
-          <p>Öğrenci hesap açmaz. Kapıda iki bilgi yeterlidir.</p>
-          <div class="adim-kutu"><span class="simge">🎓</span><div><b>Sınıfını seç.</b> 1. sınıfta IPT seçimi gerekmez; diğer sınıflarda IPT kategorisi isteğe bağlıdır.</div></div>
-          <div class="adim-kutu"><span class="simge">🔑</span><div><b>Aylık kodu gir.</b> Kod 4 hanelidir ve her ay değişir. Öğretmen panelindeki “Aylık Kodlar” bölümünden alınır.</div></div>
-          <div class="adim-kutu"><span class="simge">🚀</span><div><b>Etkinliklere geç.</b> Kod doğruysa öğrenci yalnız kendi seviyesinin etkinliklerini görür.</div></div>
-          <p style="margin-top:10px;font-size:.8rem;color:var(--yazi-ince)">🔒 Ad, e-posta ve şifre istenmez. Öğrenci verisi saklanmaz.</p>
+          <h2>🎓 1. Kodla giriş</h2>
+          <p>Kapı sayfası <b>index.html</b> adresindedir. Öğrenci hesap açmaz; iki bilgi yeterlidir.</p>
+          <div class="adim-kutu"><span class="simge">🏫</span><div><b>Sınıfını seç.</b> Sınıf kartlarından birine dokun. IPT dersi varsa sınıf yerine <b>IPT kategorisini</b> seç. İki seçimden biri yeterlidir; birini seçince diğeri temizlenir.</div></div>
+          <div class="adim-kutu"><span class="simge">🔑</span><div><b>Aylık kodu gir.</b> Kod 4 hanelidir. Öğretmen panelindeki “Aylık Kodlar” bölümünden alınır. Kod her ay değişir.</div></div>
+          <div class="adim-kutu"><span class="simge">🚀</span><div><b>“Etkinliklere geç”e bas.</b> Kod sunucuda doğrulanır. Kod doğruysa havuz açılır ve giriş 6 saat geçerli olur.</div></div>
+          <p style="margin-top:10px;font-size:.8rem;color:var(--yazi-ince)">🔒 Ad, e-posta ve şifre istenmez. Öğrenci verisi saklanmaz. Seçim yapmadan gönderirsen “Devam etmek için sınıfını veya IPT kategorini seç.” uyarısı çıkar. Yanlış kodda “Kod hatalı” uyarısı çıkar.</p>
         </section>
 
         <section class="kart bolum" id="havuz">
-          <h2>🧩 Etkinlik havuzu</h2>
+          <h2>🧩 2. Etkinlik havuzu</h2>
+          <p>Havuz <b>portal.html</b> sayfasıdır. Liste sunucudaki onaylı etkinliklerden gelir.</p>
           <ul>
-            <li>Sınıf çipleri ve IPT hapları listeyi süzer.</li>
-            <li>Arama kutusu etkinlik adı, açıklama ve tür içinde arar.</li>
-            <li>Karta dokununca detay penceresi açılır: süre, sınıflar, IPT kategorileri.</li>
-            <li>Etkinlikler tarayıcıda çalışır; ek kurulum gerekmez.</li>
+            <li>Her kartın kendi <b>önizleme görseli</b> vardır. Görsel etkinlik kaydından gelir, sonradan üretilmez.</li>
+            <li>Sınıf çipleri ve IPT hapları listeyi süzer. Kodla giriş yaptıysan kendi seviyen seçili gelir ve kilitlidir.</li>
+            <li>Arama kutusu etkinlik adı ve konusu içinde arar.</li>
+            <li>Kartın sağ altındaki rozet sınıfı ya da IPT kategorisini gösterir.</li>
+            <li>Liste gelene kadar “Yükleniyor…” yazar. Gelince “N etkinlik” görünür.</li>
+            <li>Karta dokununca detay penceresi açılır: büyük görsel, konu ve seviyeler.</li>
           </ul>
+        </section>
+
+        <section class="kart bolum" id="baslat">
+          <h2>▶️ 3. Etkinliği başlatma</h2>
+          <ol>
+            <li>Havuzda bir karta dokun. Detay penceresi açılır.</li>
+            <li>“▶ Etkinliği başlat”a bas.</li>
+            <li>Etkinlik dosya ya da kod ise havuzun üstünde bir pencere açılır ve etkinlik bu pencerede çalışır.</li>
+            <li>Etkinlik bağlantı ise yeni sekmede açılır.</li>
+            <li>Pencereyi ✕ düğmesi, boş alana dokunma ya da Esc tuşu ile kapat.</li>
+          </ol>
+          <p style="margin-top:8px;font-size:.8rem;color:var(--yazi-ince)">💡 Etkinlikler tarayıcıda çalışır; ek kurulum gerekmez. İnternet bağlantısı gerekir. Bağlantı tipi etkinlik açılmazsa tarayıcının açılır pencere engelini kontrol et.</p>
+        </section>
+
+        <section class="kart bolum" id="ekle">
+          <h2>➕ 4. Etkinlik ekleme</h2>
+          <p>Etkinlik ekle sayfası <b>etkinlik-gonder.html</b> adresindedir. Bu sayfa şifresizdir; öğretmen de öğrenci de etkinlik önerebilir. Gönderi önce onay bekler.</p>
+          <ol>
+            <li><b>Etkinlik adını yaz.</b></li>
+            <li><b>Müfredat temasını seç.</b> Tema seçilince “Konu &amp; tema” alanı dolar ve ilgili sınıflar işaretlenir.</li>
+            <li><b>Kullanılacağı yerleri işaretle.</b> Sınıflar (1–7), IPT kategorileri (2–7) ve öğretmen aracı. Birden çok yer seçebilirsin.</li>
+            <li><b>İçerik kaynağını seç.</b> “📄 HTML dosyası yükle”, “🔗 Bağlantı ver” ya da “✂️ Kodu yapıştır”. Dosya en fazla 5 MB olabilir.</li>
+            <li><b>Yayın açılışı ve kapanışı.</b> İsteğe bağlıdır. Boş bırakırsan etkinlik onaylanınca hemen yayınlanır.</li>
+            <li><b>Önizleme görselini hazırla.</b> Dosya seçince ya da kod yapıştırınca sayfa kendisi ekran görüntüsü alır. Gerekirse “📷 Oluştur”a bas ya da “🖼️ Görsel yükle” ile kendi görselini ekle.</li>
+            <li><b>“👁 Önizle” ile kontrol et.</b> Etkinlik pencere içinde açılır.</li>
+            <li><b>İzin kutusunu işaretle</b> ve <b>“💾 Etkinliği kaydet”</b>e bas.</li>
+          </ol>
+          <p style="margin-top:8px">Kayıt sunucuya <b>“onay bekliyor”</b> durumunda gider. Yönetici onaylayınca etkinlik havuza düşer ve öğrenciler görür. Onay süresi genellikle 2 iş günüdür. Kaydın durumunu öğretmen panelindeki “Etkinlik Yönetimi” bölümünde görürsün.</p>
         </section>
 
         <section class="kart bolum" id="panel">
-          <h2>👩‍🏫 Öğretmen paneli</h2>
-          <p>Panel beş bölümden oluşur:</p>
+          <h2>👩‍🏫 5. Öğretmen paneli</h2>
+          <p>Panel <b>panel.html</b> adresindedir. Okul e-postan ve öğretmen şifresi ile açılır. Şifreyi zümreden al.</p>
           <ul>
-            <li><b>Tahta Etkinlikleri:</b> sınıfta birlikte açılacak etkinlikler.</li>
-            <li><b>Etkinlik Yönetimi:</b> etkinliği aç, kapat; durumları gör.</li>
-            <li><b>Etkinlik Oluştur:</b> yeni etkinlik ekle.</li>
+            <li><b>Tahta Etkinlikleri:</b> havuzdaki onaylı etkinlikler. Kartlarda gerçek önizleme görseli vardır. “▶ Tahtada aç” etkinliği panelin içinde başlatır.</li>
+            <li><b>Etkinlik Yönetimi:</b> sunucudaki tüm kayıtlar. Durum rozeti “✓ Onaylandı” ya da “⏳ Onay bekliyor” yazar. Onay bekleyen kayıtlar listenin başında durur. “🔄 Listeyi yenile” ile listeyi güncelle.</li>
+            <li><b>Etkinlik Oluştur:</b> bu tarayıcıda taslak tutar. Havuza göndermek için “➕ Etkinlik gönder” sayfasını kullan.</li>
             <li><b>Öğrenciler:</b> sınıf listesini yönet.</li>
             <li><b>Aylık Kodlar:</b> 13 seviyenin kodunu gör ve yenile.</li>
           </ul>
-        </section>
-
-        <section class="kart bolum" id="olustur">
-          <h2>✍️ Etkinlik oluşturma</h2>
-          <ol>
-            <li>Etkinlik adını ve konuyu yaz.</li>
-            <li>Müfredat temasını seç (isteğe bağlı).</li>
-            <li>Kullanılacağı sınıfları işaretle.</li>
-            <li>Açılış tarihini gir. Boş bırakırsan hemen yayınlanır.</li>
-            <li>Açıklamayı yaz ve “Etkinliği kaydet”e bas.</li>
-          </ol>
-          <p style="margin-top:8px">Kaydedilen etkinlik “Oluşturduğum Etkinlikler” listesine düşer. Buradan görüntüleyebilir veya silebilirsin.</p>
+          <p style="margin-top:8px;font-size:.8rem;color:var(--yazi-ince)">Üst çubuktaki “➕ Etkinlik gönder” bağlantısı etkinlik ekle sayfasını açar.</p>
         </section>
 
         <section class="kart bolum" id="kodlar">
-          <h2>🔑 Aylık kodlar</h2>
+          <h2>🔑 6. Aylık kodlar</h2>
           <p>Her sınıf (1–7) ve her IPT kategorisi (2–7) için bir kod üretilir. “Kodları yenile”ye bastığında tüm kodlar değişir; eski kodlar geçersiz olur. Yeni kodları öğrencilere duyur.</p>
           <p style="margin-top:6px">Kodlar yalnızca öğretmen panelinde görünür. Doğrulama sunucuda yapılır; öğrenciye kod listesi açılmaz.</p>
-        </section>
-
-        <section class="kart bolum" id="gonder">
-          <h2>✉️ Etkinlik gönderme</h2>
-          <ul>
-            <li>Ad, e-posta, etkinlik adı, konu ve sınıfları doldur.</li>
-            <li>Açıklama en az 15 karakter olmalı.</li>
-            <li>Drive bağlantısı veya HTML dosyası ekleyebilirsin.</li>
-            <li>Paylaşım izni kutusunu işaretle ve gönder.</li>
-            <li>Gönderim yönetici onayına gider; onaylanınca yayınlanır.</li>
-          </ul>
         </section>
 
         <section class="kart bolum" id="sss">
           <h2>❓ Sık sorulan sorular</h2>
           <details class="sss"><summary>Kodu unuttum, ne yapmalıyım?</summary><p>Öğretmenine sor. Kod her ay değişir ve panelde görünür.</p></details>
-          <details class="sss"><summary>1. sınıfta IPT neden kapalı?</summary><p>1. sınıfta IPT kategorisi yoktur. Yalnız sınıf etkinlikleri gösterilir.</p></details>
-          <details class="sss"><summary>Etkinlik açılmıyor, “kapalı” diyor.</summary><p>Öğretmen etkinliği kapatmış olabilir. Açılmasını isteyin.</p></details>
-          <details class="sss"><summary>Gönderdiğim etkinlik ne zaman yayınlanır?</summary><p>Yönetici onayından sonra, genellikle 2 iş günü içinde.</p></details>
+          <details class="sss"><summary>Sınıf mı IPT mi seçmeliyim?</summary><p>İkisinden biri yeterlidir. IPT dersine giriyorsan IPT kategorisini seç. Birini seçince diğeri temizlenir; ikisini birden seçemezsin.</p></details>
+          <details class="sss"><summary>Kodla girişte neden sınıf değişmiyor?</summary><p>Kodla giriş yapıldığında öğrenci yalnız kendi seviyesini görür. Sınıf değiştirmek için kapıya dönüp yeniden giriş yap.</p></details>
+          <details class="sss"><summary>Kartta görsel görünmüyor, ne yapmalıyım?</summary><p>Görsel etkinlik kaydından gelir. Görsel yoksa kart renkli kapak gösterir. Görseli eksik etkinliği “➕ Etkinlik gönder” sayfasından yeniden gönder.</p></details>
+          <details class="sss"><summary>Etkinlik açılmıyor, ne yapmalıyım?</summary><p>Etkinlik bağlantı tipiyse yeni sekmede açılır; açılır pencere engelini kontrol et. Sorun sürerse etkinliği gönderen kişiye haber ver.</p></details>
+          <details class="sss"><summary>Gönderdiğim etkinlik ne zaman yayınlanır?</summary><p>Yönetici onayından sonra, genellikle 2 iş günü içinde. Durumunu paneldeki “Etkinlik Yönetimi” bölümünde görürsün.</p></details>
         </section>
       </div>
     </div>
