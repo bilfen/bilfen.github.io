@@ -324,8 +324,9 @@ html[data-tema="koyu"] .sekme.secili{background:#1b2740;color:#e8eefc}
 }
 .etkinlik-kapak::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.35),transparent 55%)}
 .etkinlik-kapak .emoji{position:relative;z-index:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2))}
-.etkinlik-kapak img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
-.etkinlik-kapak.foto::after{background:linear-gradient(180deg,rgba(0,0,0,0) 60%,rgba(0,0,0,.28))}
+.etkinlik-kapak img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:0}
+.etkinlik-kapak.foto{background:#eef3fb}
+.etkinlik-kapak.foto::after{background:none}
 .etkinlik-kapak .seviye{position:absolute;right:8px;bottom:8px;z-index:2;background:rgba(255,255,255,.92);color:#1e293b;border:0}
 .etkinlik-govde{padding:12px 13px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
 .etkinlik-govde h3{font-size:.98rem;font-weight:800;color:var(--murekkep)}
