@@ -229,7 +229,7 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
       <section class="adim" aria-labelledby="baslikSinif">
         <div class="adim-bas">
           <h2 id="baslikSinif">Sınıfını seç</h2>
-          <span class="adim-not">Sana uygun etkinlikleri bulalım</span>
+          <span class="adim-not">IPT kategorisinde değilsen sınıfını seç</span>
         </div>
         <div class="sinif-izgara" role="radiogroup" aria-labelledby="baslikSinif">
           <label class="sinif-kart"><input type="radio" name="sinif" value="1"><span class="sinif-ikon"><svg aria-hidden="true"><use href="#sinif-1"></use></svg></span><span class="sinif-no">1</span><span class="sinif-ad">Sınıf</span></label>
@@ -245,7 +245,7 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
       <section class="adim ipt-alan" id="iptAlan" aria-labelledby="baslikIpt">
         <div class="adim-bas">
           <h2 id="baslikIpt">IPT kategorisi</h2>
-          <span class="adim-not" id="iptNot">Gerekiyorsa seç</span>
+          <span class="adim-not">IPT kategorisindeysen buradan seç</span>
         </div>
         <div class="ipt-izgara" role="radiogroup" aria-labelledby="baslikIpt">
           <label class="ipt-haft" style="--ipt-renk:#f59e0b"><input type="radio" name="ipt" value="2"><span class="ipt-kod">IPT</span><span class="ipt-no">2</span></label>
@@ -255,7 +255,6 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
           <label class="ipt-haft" style="--ipt-renk:#f472b6"><input type="radio" name="ipt" value="6"><span class="ipt-kod">IPT</span><span class="ipt-no">6</span></label>
           <label class="ipt-haft" style="--ipt-renk:#facc15"><input type="radio" name="ipt" value="7"><span class="ipt-kod">IPT</span><span class="ipt-no">7</span></label>
         </div>
-        <p class="ipucu-satir" id="iptIpucu" hidden>1. sınıf için IPT seçimi gerekmiyor.</p>
       </section>
 
       <section class="adim" aria-labelledby="baslikKod">
@@ -296,7 +295,7 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
     <h2 id="yardimBaslik">DigiQuest’e nasıl girerim?</h2>
     <p>Üç adımda etkinlik havuzuna ulaşabilirsin.</p>
     <ol style="margin:0 0 4px 18px;display:grid;gap:9px;font-size:.9rem;color:var(--murekkep-2)">
-      <li>Sınıfını seç.</li>
+      <li>Sınıfını veya IPT kategorini seç.</li>
       <li>Öğretmeninin paylaştığı aylık kodu yaz.</li>
       <li>“Etkinliklere geç” düğmesine dokun.</li>
     </ol>
@@ -312,9 +311,6 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
   var form = document.getElementById('girisForm');
   var siniflar = Array.prototype.slice.call(document.querySelectorAll('input[name="sinif"]'));
   var iptler = Array.prototype.slice.call(document.querySelectorAll('input[name="ipt"]'));
-  var iptAlan = document.getElementById('iptAlan');
-  var iptIpucu = document.getElementById('iptIpucu');
-  var iptNot = document.getElementById('iptNot');
   var kod = document.getElementById('kod');
   var kutular = Array.prototype.slice.call(document.querySelectorAll('.kod-kutu'));
   var devam = document.getElementById('devam');
@@ -330,21 +326,19 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
     }
   }
 
-  /* 1. sınıfta IPT gerekmez */
-  function iptDurumu() {
-    var secili = document.querySelector('input[name="sinif"]:checked');
-    var birinci = secili && secili.value === '1';
-    iptAlan.setAttribute('data-pasif', birinci ? '1' : '0');
-    iptler.forEach(function (i) {
-      i.disabled = !!birinci;
-      if (birinci) i.checked = false;
+  /* Sınıf ve IPT alternatiftir: biri seçilince diğeri temizlenir */
+  siniflar.forEach(function (r) {
+    r.addEventListener('change', function () {
+      hataGoster('');
+      iptler.forEach(function (i) { i.checked = false; });
     });
-    iptIpucu.hidden = !birinci;
-    iptNot.textContent = birinci ? 'Bu sınıfta gerekmiyor' : 'Gerekiyorsa seç';
-  }
-  siniflar.forEach(function (r) { r.addEventListener('change', function () { hataGoster(''); iptDurumu(); }); });
-  iptler.forEach(function (r) { r.addEventListener('change', function () { hataGoster(''); }); });
-  iptDurumu();
+  });
+  iptler.forEach(function (r) {
+    r.addEventListener('change', function () {
+      hataGoster('');
+      siniflar.forEach(function (s) { s.checked = false; });
+    });
+  });
 
   /* 4 haneli kod kutuları */
   function kodCiz() {
@@ -367,8 +361,9 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var seciliSinif = document.querySelector('input[name="sinif"]:checked');
-    if (!seciliSinif) {
-      hataGoster('Devam etmek için sınıfını seç.');
+    var seciliIpt = document.querySelector('input[name="ipt"]:checked');
+    if (!seciliSinif && !seciliIpt) {
+      hataGoster('Devam etmek için sınıfını veya IPT kategorini seç.');
       var ilk = document.querySelector('.sinif-kart');
       if (ilk) ilk.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return;
@@ -380,8 +375,7 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
       return;
     }
 
-    var ipt = document.querySelector('input[name="ipt"]:checked');
-    var seviyeKod = ipt ? 'i' + ipt.value : 's' + seciliSinif.value;
+    var seviyeKod = seciliIpt ? 'i' + seciliIpt.value : 's' + seciliSinif.value;
 
     hataGoster('');
     devam.disabled = true;
