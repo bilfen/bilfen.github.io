@@ -297,7 +297,7 @@
 </div>
 
 <div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
-<script src="assets/tasarim.js?v=5"></script>
+<script src="assets/tasarim.js?v=7"></script>
 <script>
 (function () {
   'use strict';
@@ -337,6 +337,7 @@
     alanHata('sifreHata', '');
     var gecerli = true;
     if (!ep) { alanHata('kullaniciHata', 'Kullanıcı adı yaz.'); gecerli = false; }
+    else if (ep.toLowerCase() !== 'admin') { alanHata('kullaniciHata', 'Kullanıcı adı admin olmalı.'); gecerli = false; }
     if (!sif) { alanHata('sifreHata', 'Şifre yaz.'); gecerli = false; }
     if (!gecerli) { hata.hidden = false; hata.textContent = 'Giriş yapılamadı. Alanları kontrol et.'; return; }
     var btn = girisForm.querySelector('button[type="submit"]');

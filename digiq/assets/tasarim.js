@@ -210,9 +210,8 @@
   };
 
   /* ---------- Öğretmen şifresi ---------- */
-  /* Yeni şifre (bilfen2026) ve eski panel şifresi (Ag2135) kabul edilir. */
+  /* Yalnız eski panel şifresi (Ag2135) geçerli. Giriş yalnız 'admin' kullanıcısı ile yapılır. */
   var PANEL_SIFRE_HASHLARI = [
-    '6ec5c73f941796fd92a9735334817f9e42ebaceefde3ba7627c3289e2439ddcc',
     'b39cd8702df9e42b73643121c5ce5be132605ea7a0110914332a8d1ea5ea86fe'
   ];
   window.dqSifreDogrula = function (sifre) {
