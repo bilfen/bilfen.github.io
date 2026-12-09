@@ -1,1687 +1,413 @@
-<!DOCTYPE html>
-<html lang="tr">
+<!doctype html>
+<html lang="tr" data-tema="acik">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bilfen DigiQuest — Bilişim Teknolojileri Etkileşimli Öğrenme Platformu</title>
-<link rel="icon" type="image/png" href="robi.png">
-<!--
-  Bilfen DigiQuest – HTML Etkinlikleri
-  Bilişim Teknolojileri ve Yazılım dersi için hazırlanan etkinliklerin
-  sınıflara (1-7) ve IPT kategorilerine (2 IPT – 7 IPT) göre toplandığı portal ana sayfası.
-  Yeni etkinlik eklemek: games/<etkinlik>/index.html dosyasını ekle,
-  bir önizleme görüntüsünü thumbnails/ klasörüne koy ve aşağıdaki
-  ETKINLIKLER listesine tek bir satır ekle.-->
-<link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/portal.css">
-<link rel="stylesheet" href="assets/robi-sablon.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Bilfen DigiQuest — öğrenci giriş kapısı. Sınıfını seç, öğretmeninin paylaştığı aylık kodu gir, etkinliklere geç.">
+<meta name="theme-color" content="#eef5ff">
+<title>Bilfen DigiQuest — Giriş</title>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/web/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/web/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/tasarim.css">
+<style>
+/* ---------- Kapıya özel ---------- */
+.sahne > .ust{
+  position:absolute;inset:clamp(12px,2.2vw,22px) clamp(12px,2.6vw,30px) auto;
+  max-width:none;padding:0;
+}
+.karakter{
+  position:absolute;bottom:0;z-index:1;height:var(--karakter-yuk);width:auto;
+  pointer-events:none;user-select:none;
+  filter:drop-shadow(0 18px 26px rgba(15,31,75,.14));
+  -webkit-mask-image:linear-gradient(#000 90%, transparent 100%);
+          mask-image:linear-gradient(#000 90%, transparent 100%);
+}
+.karakter-sol{left:50%;transform:translateX(calc(-1 * var(--kart-yari) - 100% + 46px))}
+.karakter-sag{left:50%;transform:translateX(calc(var(--kart-yari) - 46px))}
+.kapi-kart{
+  position:relative;z-index:3;width:var(--kart-en);margin:auto;
+  background:var(--yuzey);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.9);border-radius:32px;
+  box-shadow:var(--golge-kart);
+  padding:clamp(20px,2.8vw,30px) clamp(16px,3.2vw,40px) clamp(18px,2.4vw,24px);
+  text-align:center;overflow:hidden;
+  animation:kartGel .5s cubic-bezier(.22,1.2,.36,1) both;
+}
+html[data-tema="koyu"] .kapi-kart{border-color:rgba(255,255,255,.09)}
+.kapi-kart::before{
+  content:'';position:absolute;inset:0 0 auto;height:6px;
+  background:linear-gradient(90deg,#2563eb,#7c3aed,#ec4899,#f59e0b,#2563eb);
+  background-size:220% 100%;animation:serit 8s linear infinite;
+}
+@keyframes kartGel{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.kapi-rozet{
+  display:inline-flex;align-items:center;gap:8px;margin:0 auto 6px;
+  background:linear-gradient(180deg,#eef4ff,#e5efff);border:1px solid #dbe6ff;
+  color:var(--lacivert-2);font-size:.66rem;font-weight:800;letter-spacing:.17em;
+  padding:6px 14px;border-radius:999px;white-space:nowrap;
+}
+.kapi-rozet::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--mavi);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+html[data-tema="koyu"] .kapi-rozet{background:rgba(37,99,235,.16);border-color:rgba(96,165,250,.28);color:#bfdbfe}
+.kapi-kart h1{font-size:clamp(1.65rem,3.2vw,2.15rem);font-weight:800;letter-spacing:-.035em;color:var(--lacivert)}
+.kapi-kart h1 span{background:linear-gradient(96deg,var(--mavi) 10%,var(--mor) 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+html[data-tema="koyu"] .kapi-kart h1{color:#eaf2ff}
+html[data-tema="koyu"] .kapi-kart h1 span{background:linear-gradient(96deg,#7dd3fc,#c4b5fd 80%);-webkit-background-clip:text;background-clip:text}
+.alt-metin{margin-top:5px;color:var(--yazi-ince);font-size:clamp(.84rem,1.05vw,.95rem);font-weight:600}
+.yonerge{margin:9px auto 0;max-width:56ch;color:var(--murekkep-2);font-size:.88rem}
+.yonerge b{color:var(--lacivert-2);font-weight:800}
+html[data-tema="koyu"] .yonerge b{color:#93c5fd}
+.portre-ikili{display:none}
 
-<link rel="stylesheet" href="assets/fonts/daisy-fonts.css">
-<link rel="stylesheet" href="assets/daisy-days.css">
-<script>
-/* Tema FOUC önleyici: CSS'ten hemen sonra kayıtlı temayı uygula */
-(function () { try { var t = localStorage.getItem('bt_tema'); if (t === 'koyu') document.documentElement.setAttribute('data-tema', 'koyu'); } catch (e) {} })();
-</script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/konva@9.3.6/konva.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-</head><body>
+.adim{
+  margin-top:9px;background:var(--yuzey-yumusak);border:1px solid var(--cizgi);
+  border-radius:20px;padding:10px 13px 11px;text-align:left;
+}
+.adim-bas{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.adim-bas h2{font-size:.98rem;font-weight:800;color:var(--murekkep);letter-spacing:-.01em}
+.adim-not{font-size:.72rem;font-weight:700;color:var(--yazi-ince);text-align:right}
 
-<a class="atlama-baglanti" href="#icerik">İçeriğe atla</a>
+.sinif-izgara{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.sinif-kart{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:7px 3px 6px;border:2px solid var(--cizgi-2);border-radius:14px;
+  background:var(--yuzey-duz);cursor:pointer;
+  transition:transform .16s, border-color .16s, box-shadow .16s, background .16s;
+}
+.sinif-kart input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.sinif-ikon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#f1f6ff;box-shadow:inset 0 0 0 1px rgba(21,60,130,.08);transition:background .16s}
+.sinif-ikon svg{width:30px;height:30px}
+.sinif-no{font-family:var(--font-baslik);font-size:1.06rem;font-weight:800;color:var(--mavi);line-height:1.1}
+.sinif-ad{font-size:.58rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--yazi-ince)}
+.sinif-kart:hover{transform:translateY(-2px);border-color:#b9cdf0;box-shadow:var(--golge-yumusak)}
+.sinif-kart:hover .sinif-ikon{background:#e8f1ff}
+.sinif-kart:has(input:checked){border-color:var(--mavi);background:linear-gradient(180deg,#fff,#eff5ff);box-shadow:0 0 0 3px rgba(37,99,235,.16), var(--golge-yumusak)}
+.sinif-kart:has(input:checked)::after{content:'✓';position:absolute;top:-8px;right:-7px;width:19px;height:19px;border-radius:50%;background:var(--mavi);color:#fff;font-size:.66rem;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 6px rgba(15,23,42,.3)}
+html[data-tema="koyu"] .sinif-kart{background:var(--yuzey-duz);border-color:var(--cizgi-2)}
+html[data-tema="koyu"] .sinif-ikon{background:#eef4ff}
+html[data-tema="koyu"] .sinif-kart:has(input:checked){background:linear-gradient(180deg,#1b2740,#16203a)}
+html[data-tema="koyu"] .sinif-kart:hover .sinif-ikon{background:#e2ecff}
 
-<!-- ============================================================
-     ÜST NAVİGASYON — sticky cam çubuk
-     ============================================================ -->
-<nav class="ust-nav" id="ustNav" aria-label="Ana gezinme">
-  <a class="nav-marka" href="index.html" title="Ana sayfa">
-    <span class="nav-logo" aria-hidden="true"><img id="robiLogo" alt=""></span>
-    <span class="nav-marka-yazi">Bilfen <b>DigiQuest</b></span>
-  </a>
+.ipt-izgara{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ipt-alan[data-pasif="1"] .ipt-izgara{opacity:.45;filter:grayscale(.5)}
+.ipt-alan[data-pasif="1"] .ipt-haft{cursor:not-allowed}
+.ipucu-satir{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:.75rem;font-weight:700;color:var(--yazi-ince)}
+.ipucu-satir::before{content:'ℹ';display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#e0ecff;color:var(--mavi);font-size:.66rem;font-style:normal}
+.ipucu-satir[hidden]{display:none}
 
-  <div class="nav-menu" id="navMenu" role="menubar" aria-label="Ana menü">
-    <a class="nav-link nav-aktif" href="index.html" role="menuitem" aria-current="page">🏠 Ana Sayfa</a>
-    <a class="nav-link" href="#icerik" role="menuitem">🧩 Etkinlikler</a>
-    <a class="nav-link" href="#siniflar" role="menuitem">🎓 Sınıflar</a>
-    <a class="nav-link" href="etkinlik-ekle.html" role="menuitem" title="Kendi etkinliğini platforma gönder">✉️ Etkinlik Gönder</a>
-    <a class="nav-link" href="kullanim-kilavuzu.html" id="navKilavuz" role="menuitem" style="display:none" title="Öğretmen kılavuzu (öğretmen girişi gerekir)">📘 Kılavuz</a>
-    <a class="nav-link" href="panel.html" role="menuitem">🔐 Giriş</a>
-  </div>
+.kod-satir{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.kod-rehber{flex:none;width:48px;height:48px;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#fff,#eef4ff);box-shadow:0 6px 16px rgba(30,64,175,.16), inset 0 0 0 1px rgba(37,99,235,.1)}
+.kod-rehber img{width:100%;height:100%;object-fit:cover}
+html[data-tema="koyu"] .kod-rehber{background:linear-gradient(180deg,#1e2a44,#16203a);box-shadow:0 6px 16px rgba(0,0,0,.4), inset 0 0 0 1px rgba(125,211,252,.18)}
+.kod-kap{position:relative;flex:none;display:flex;gap:9px}
+.kod-kutu{
+  width:52px;height:50px;border-radius:13px;border:2px solid var(--cizgi-2);
+  background:var(--yuzey-duz);display:grid;place-items:center;
+  font-family:var(--font-baslik);font-size:1.5rem;font-weight:800;color:var(--murekkep);
+  box-shadow:inset 0 2px 6px rgba(15,23,42,.05);transition:border-color .15s, box-shadow .15s, transform .15s;
+}
+.kod-kutu.dolu{border-color:var(--mor);background:#f6f3ff}
+html[data-tema="koyu"] .kod-kutu{background:#0f1829;border-color:var(--cizgi-2)}
+html[data-tema="koyu"] .kod-kutu.dolu{border-color:#a78bfa;background:#1b1f3d}
+.kod-girdi{
+  position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;
+  color:transparent;font-size:16px;text-align:center;letter-spacing:3.4rem;text-indent:3.4rem;
+  caret-color:transparent;cursor:text;
+}
+.kod-girdi::selection{background:transparent}
+.kod-kap:focus-within .kod-kutu{border-color:var(--mavi);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+.btn-gec{flex:1 1 170px;min-height:48px;border-radius:14px}
+.hata{margin-top:10px}
 
-  <div class="nav-sag">
-    <!-- Arama: geniş ekranda hero'dan buraya taşınır (JS) — tema butonunun solu -->
-    <div class="nav-arama" id="navArama" hidden>
-      <div class="hero-arama" role="search">
-        <span class="arama-ikon" aria-hidden="true">🔍</span>
-        <input type="search" id="aramaKutu" class="arama-girdi" placeholder="Etkinlik ara…" aria-label="Etkinlik ara" autocomplete="off" spellcheck="false">
-        <button type="button" id="aramaTemizle" class="arama-temizle" aria-label="Aramayı temizle" title="Aramayı temizle" hidden>✕</button>
-        <div class="arama-oneri" id="aramaOneri" role="listbox" aria-label="Arama önerileri" hidden></div>
-      </div>
-      <div class="arama-sonuc" id="aramaSonuc" role="status" aria-live="polite" hidden></div>
+.dipnot{margin-top:10px;font-size:.75rem;font-weight:600;color:var(--yazi-ince);display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.dipnot b{color:var(--murekkep-2)}
+.ogretmen-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  margin:8px auto 0;padding:7px 15px;border-radius:999px;text-decoration:none;
+  border:1px solid rgba(37,99,235,.22);background:rgba(255,255,255,.7);
+  color:var(--lacivert-2);font-size:.8rem;font-weight:800;
+  transition:background var(--gecis), transform var(--gecis), box-shadow var(--gecis);
+}
+.ogretmen-link:hover{background:#fff;transform:translateY(-1px);box-shadow:0 8px 16px rgba(15,31,75,.1)}
+html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-color:rgba(96,165,250,.3);color:#bfdbfe}
+
+.sayfa-linkler{
+  display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px;
+}
+.sayfa-linkler a{
+  font-size:.72rem;font-weight:800;color:var(--yazi-ince);text-decoration:none;
+  padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.55);
+  border:1px solid var(--cizgi);
+}
+.sayfa-linkler a:hover{color:var(--lacivert-2);background:#fff}
+
+/* Mobilde yüzler kaybolmasın */
+@media (max-width:1180px){
+  .karakter{--karakter-yuk:clamp(300px,50vh,480px)}
+  .karakter-sol{transform:translateX(calc(-1 * var(--kart-yari) - 100% + 30px))}
+  .karakter-sag{transform:translateX(calc(var(--kart-yari) - 30px))}
+}
+@media (max-width:980px){
+  .karakter{display:none}
+  .sahne{padding-top:clamp(16px,4vw,28px)}
+  .portre-ikili{display:flex;justify-content:center;align-items:flex-end;margin:-4px 0 10px}
+  .portre-ikili img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 16%;border:3px solid #fff;background:#eaf2ff;box-shadow:0 8px 18px rgba(15,31,75,.18)}
+  .portre-ikili img+img{margin-left:-14px}
+  html[data-tema="koyu"] .portre-ikili img{border-color:#1a2540;background:#16203a}
+}
+@media (max-width:720px){
+  .sahne > .ust{position:relative;inset:auto;max-width:var(--en);padding:0 4px 10px}
+  .sinif-izgara{grid-template-columns:repeat(4,1fr)}
+  .ipt-izgara{grid-template-columns:repeat(3,1fr)}
+  .adim-bas{flex-direction:column;align-items:flex-start;gap:2px}
+  .adim-not{text-align:left}
+  .kod-kap{width:100%;justify-content:space-between;gap:7px}
+  .kod-kutu{width:100%;height:54px;font-size:1.35rem}
+  .kod-girdi{letter-spacing:2.6rem;text-indent:2.6rem}
+  .btn-gec{flex:1 1 100%}
+  .kod-rehber{display:none}
+}
+@media (max-width:420px){
+  .kapi-rozet{font-size:.56rem;letter-spacing:.1em;padding:5px 11px}
+  .sinif-ikon{width:36px;height:36px}
+  .sinif-ikon svg{width:26px;height:26px}
+  .adim{padding:10px 11px 12px}
+}
+</style>
+</head>
+<body>
+<a class="atla" href="#kapiKart">İçeriğe atla</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <style>
+      .gi{fill:none;stroke:#153c82;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+      .ga{fill:#66c7ef;stroke:#153c82;stroke-width:3;stroke-linejoin:round}
+      .gy{fill:#ffcd58;stroke:#153c82;stroke-width:3;stroke-linejoin:round}
+      .gg{fill:#8bd8b6;stroke:#153c82;stroke-width:3;stroke-linejoin:round}
+    </style>
+  </defs>
+  <symbol id="sinif-1" viewBox="0 0 84 84"><g transform="translate(12 8)"><path class="gi" d="M38 68V39m0 15C20 56 16 41 17 30c13 0 22 8 21 24Zm0-9c0-15 9-25 23-27 2 14-6 26-23 27Z"/></g></symbol>
+  <symbol id="sinif-2" viewBox="0 0 84 84"><g transform="translate(12 8)"><path class="gy" d="m20 62 9 9 38-38-9-9z"/><path class="gi" d="m20 62-5 16 14-7m29-42 5-5a6 6 0 0 1 9 9l-5 5M27 55l9 9"/></g></symbol>
+  <symbol id="sinif-3" viewBox="0 0 84 84"><g transform="translate(12 8)"><path class="ga" d="M15 53 30 38l15 9-15 16z"/><path class="gg" d="m30 38 15-15 15 9-15 15z"/><path class="gy" d="m45 47 15-15 15 9-15 15z"/><path class="gi" d="M30 63v16l15 8V47m15 9v15l15-8V41"/></g></symbol>
+  <symbol id="sinif-4" viewBox="0 0 84 84"><g transform="translate(12 8)"><path class="ga" d="M42 18c15 12 19 32 7 48L39 77 29 66C17 50 25 30 42 18Z"/><path class="gi" d="m29 66-12 8 3-18m29 10 10 12-17-3"/><circle cx="41" cy="46" r="7" fill="#fff" stroke="#153c82" stroke-width="3"/></g></symbol>
+  <symbol id="sinif-5" viewBox="0 0 84 84"><g transform="translate(12 8)"><circle class="gi" cx="42" cy="47" r="6"/><ellipse class="gi" cx="42" cy="47" rx="31" ry="12"/><ellipse class="gi" cx="42" cy="47" rx="12" ry="31" transform="rotate(35 42 47)"/><circle cx="67" cy="38" r="4" fill="#ffcd58"/></g></symbol>
+  <symbol id="sinif-6" viewBox="0 0 84 84"><g transform="translate(12 8)"><path class="gi" d="m20 68 18-18m0 0 16-15m-16 15 15 17m-15-17-7-17m7 17 20-1"/><circle class="ga" cx="20" cy="68" r="7"/><circle class="gy" cx="38" cy="50" r="7"/><circle class="gg" cx="54" cy="35" r="7"/><circle class="gg" cx="53" cy="67" r="7"/><circle class="ga" cx="59" cy="50" r="7"/></g></symbol>
+  <symbol id="sinif-7" viewBox="0 0 84 84"><g transform="translate(12 8)"><path class="ga" d="M12 40q0-9 9-9h42q9 0 9 9v22q0 8-8 8H56l-7-7H36l-7 7h-9q-8 0-8-8Z"/><path class="gi" d="M13 43h59M24 46h13v13H24zm27 0h13v13H51z"/></g></symbol>
+</svg>
+
+<div class="sahne">
+  <header class="ust">
+    <div class="ust-sol">
+      <button type="button" class="geri-link" id="yardimAc" style="border-width:1px">? Nasıl kullanılır?</button>
     </div>
-    <button type="button" class="tema-dugme" id="temaBtn" title="Koyu/açık tema" aria-label="Koyu temayı aç/kapat">🌙</button>
-    <a class="nav-giris" id="girisBtn" href="panel.html" title="Öğretmen girişi">👩‍🏫 Öğretmen</a>
-    <button type="button" class="nav-burger" id="navBurger" aria-label="Menüyü aç/kapat" aria-expanded="false" aria-controls="navMenu">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-</nav>
-
-<!-- ============================================================
-     HERO — Robi ile Kodla. Keşfet. Üret.
-     ============================================================ -->
-<section class="hero-alan" aria-label="Tanıtım">
-  <div class="hero-desen" aria-hidden="true"></div>
-
-  <span class="gok-nesne n1" aria-hidden="true">&lt;/&gt;</span>
-  <span class="gok-nesne n2" aria-hidden="true">{ }</span>
-  <span class="gok-nesne n3" aria-hidden="true">;</span>
-  <span class="gok-nesne n4" aria-hidden="true">=&gt;</span>
-  <span class="gok-nesne n5" aria-hidden="true">#</span>
-  <span class="gok-nesne n6" aria-hidden="true">&lt;div&gt;</span>
-
-  <div class="hero">
-    <div class="hero-text">
-      <span class="hero-badge"><span class="badge-nokta" aria-hidden="true"></span>KEŞFET • DÜŞÜN • DENEYİMLE • ÖĞREN</span>
-      <h1>Bilfen <span class="accent">DigiQuest</span></h1>
-      <p class="hero-slogan">Bilişim Teknolojileri Etkileşimli Öğrenme Platformu</p>
-      <div class="hero-cta">
-        <a class="btn btn-birincil" href="#icerik">🧩 Etkinliklere göz at</a>
-        <a class="btn btn-ogretmen" href="panel.html">👩‍🏫 Öğretmen Girişi</a>
-        <a class="btn btn-ikincil" href="etkinlik-ekle.html" title="Hazırladığın etkinliği platforma gönder">✉️ Etkinlik Gönder</a>
-      </div>
+    <div class="ust-sag">
+      <span class="marka">
+        <img src="assets/web/bilfen-logo.webp" width="121" height="30" alt="Bilfen Eğitim Kurumları">
+      </span>
+      <button type="button" class="tema-btn" id="temaBtn" aria-pressed="false" title="Koyu temaya geç">☾</button>
     </div>
+  </header>
 
-    <div class="hero-gorsel" aria-hidden="true">
-      <span class="robi-halka"></span>
-      <div class="robi-wrap">
-        <img class="robi" id="robiMaskot" alt="Robi maskotu" title="Robi">
-        <span class="robi-tag">ROBİ</span>
-      </div>
-      <span class="hero-kart hk1"><span>⌨️</span> Kodlama</span>
-      <span class="hero-kart hk2"><span>🤖</span> Robotik</span>
-      <span class="hero-kart hk3"><span>🧠</span> Yapay Zeka</span>
-    </div>
-  </div>
-</section>
+  <img class="karakter karakter-sol" src="assets/web/ogrenci-erkek.webp" alt="" aria-hidden="true" width="292" height="900">
+  <img class="karakter karakter-sag" src="assets/web/ogrenci-kiz.webp" alt="" aria-hidden="true" width="388" height="900">
 
-<!-- ============================================================
-     NASIL ÇALIŞIR — 3 adım
-     ============================================================ -->
-<section class="nasil-seridi" id="nasil" aria-label="Nasıl çalışır">
-  <div class="nasil-kutu">
-    <div class="nasil-adim">
-      <span class="nasil-no" aria-hidden="true">1</span>
-      <div>
-        <h3>Sınıfını seç</h3>
-        <p>2'den 7'ye kadar sınıfını ya da IPT kategorini seç, sana uygun etkinlikler anında listelenir.</p>
-      </div>
+  <main class="kapi-kart" id="kapiKart" aria-labelledby="kapiBaslik">
+    <div class="portre-ikili" aria-hidden="true">
+      <img src="assets/web/ogrenci-erkek-portre.webp" alt="" width="64" height="64">
+      <img src="assets/web/ogrenci-kiz-portre.webp" alt="" width="64" height="64">
     </div>
-    <div class="nasil-adim">
-      <span class="nasil-no" aria-hidden="true">2</span>
-      <div>
-        <h3>Etkinliği başlat</h3>
-        <p>Tam ekranda ya da yeni sekmede aç; gerekirse 🔊 Dinle ile açıklamayı sesli dinle.</p>
-      </div>
-    </div>
-    <div class="nasil-adim">
-      <span class="nasil-no" aria-hidden="true">3</span>
-      <div>
-        <h3>Keşfet ve üret</h3>
-        <p>Etkinliği bitirdiğinde yeni birini dene; istersen tahtada arkadaşlarınla birlikte çöz.</p>
-      </div>
-    </div>
-  </div>
-</section>
+    <p class="kapi-rozet">KEŞFET · DÜŞÜN · DENEYİMLE · ÖĞREN</p>
+    <h1 id="kapiBaslik">Bilfen <span>DigiQuest</span></h1>
+    <p class="alt-metin">Bilişim Teknolojileri Etkileşimli Öğrenme Platformu</p>
+    <p class="yonerge">Etkinliklere girmek için önce <b>sınıfını seç</b>, sonra öğretmeninin verdiği <b>aylık kodu</b> gir.</p>
 
-<div class="gokkusagi" aria-hidden="true"></div>
+    <form id="girisForm" novalidate>
+      <section class="adim" aria-labelledby="baslikSinif">
+        <div class="adim-bas">
+          <h2 id="baslikSinif">Sınıfını seç</h2>
+          <span class="adim-not">Sana uygun etkinlikleri bulalım</span>
+        </div>
+        <div class="sinif-izgara" role="radiogroup" aria-labelledby="baslikSinif">
+          <label class="sinif-kart"><input type="radio" name="sinif" value="1"><span class="sinif-ikon"><svg aria-hidden="true"><use href="#sinif-1"></use></svg></span><span class="sinif-no">1</span><span class="sinif-ad">Sınıf</span></label>
+          <label class="sinif-kart"><input type="radio" name="sinif" value="2"><span class="sinif-ikon"><svg aria-hidden="true"><use href="#sinif-2"></use></svg></span><span class="sinif-no">2</span><span class="sinif-ad">Sınıf</span></label>
+          <label class="sinif-kart"><input type="radio" name="sinif" value="3"><span class="sinif-ikon"><svg aria-hidden="true"><use href="#sinif-3"></use></svg></span><span class="sinif-no">3</span><span class="sinif-ad">Sınıf</span></label>
+          <label class="sinif-kart"><input type="radio" name="sinif" value="4"><span class="sinif-ikon"><svg aria-hidden="true"><use href="#sinif-4"></use></svg></span><span class="sinif-no">4</span><span class="sinif-ad">Sınıf</span></label>
+          <label class="sinif-kart"><input type="radio" name="sinif" value="5"><span class="sinif-ikon"><svg aria-hidden="true"><use href="#sinif-5"></use></svg></span><span class="sinif-no">5</span><span class="sinif-ad">Sınıf</span></label>
+          <label class="sinif-kart"><input type="radio" name="sinif" value="6"><span class="sinif-ikon"><svg aria-hidden="true"><use href="#sinif-6"></use></svg></span><span class="sinif-no">6</span><span class="sinif-ad">Sınıf</span></label>
+          <label class="sinif-kart"><input type="radio" name="sinif" value="7"><span class="sinif-ikon"><svg aria-hidden="true"><use href="#sinif-7"></use></svg></span><span class="sinif-no">7</span><span class="sinif-ad">Sınıf</span></label>
+        </div>
+      </section>
 
-<!-- ============================================================
-     FİLTRE ÇUBUĞU — sınıf + IPT + öğretmen
-     ============================================================ -->
-<section class="filtre-bar" id="siniflar" aria-label="Sınıf ve IPT kategorisi filtresi">
-  <div class="filtre-kutu">
-    <div class="filtre-grup">
-      <span class="grup-etiket" id="sinifEtiket">Sınıf</span>
-      <div class="numaralar" id="numaralar" role="tablist" aria-labelledby="sinifEtiket" aria-label="Sınıflar (1-7)"></div>
-    </div>
-    <div class="filtre-ayrac" aria-hidden="true"></div>
-    <div class="filtre-grup">
-      <span class="grup-etiket" id="iptEtiket">IPT Kategorisi</span>
-      <div class="dd">
-        <button type="button" class="dd-dugme" id="seviyeDugme" aria-haspopup="listbox" aria-expanded="false" title="IPT kategorisi seç">
-          <span id="seviyeEtiket">🗂️ IPT</span><span class="dd-ok" aria-hidden="true">▾</span>
-        </button>
-        <div class="dd-liste" id="seviyeListe" role="listbox" aria-label="IPT kategorileri (2 IPT - 7 IPT)"></div>
-      </div>
-    </div>
-    <div class="filtre-ayrac" aria-hidden="true"></div>
-    <div class="filtre-grup">
-      <span class="grup-etiket">Kod</span>
-      <button type="button" class="ogretmen-dugme" id="kapiYenile" title="Farklı sınıf veya yeni aylık koduyla gir">🔑 Kod Değiştir</button>
-    </div>
-  </div>
-</section>
+      <section class="adim ipt-alan" id="iptAlan" aria-labelledby="baslikIpt">
+        <div class="adim-bas">
+          <h2 id="baslikIpt">IPT kategorisi</h2>
+          <span class="adim-not" id="iptNot">Gerekiyorsa seç</span>
+        </div>
+        <div class="ipt-izgara" role="radiogroup" aria-labelledby="baslikIpt">
+          <label class="ipt-haft" style="--ipt-renk:#f59e0b"><input type="radio" name="ipt" value="2"><span class="ipt-kod">IPT</span><span class="ipt-no">2</span></label>
+          <label class="ipt-haft" style="--ipt-renk:#22c55e"><input type="radio" name="ipt" value="3"><span class="ipt-kod">IPT</span><span class="ipt-no">3</span></label>
+          <label class="ipt-haft" style="--ipt-renk:#38bdf8"><input type="radio" name="ipt" value="4"><span class="ipt-kod">IPT</span><span class="ipt-no">4</span></label>
+          <label class="ipt-haft" style="--ipt-renk:#a78bfa"><input type="radio" name="ipt" value="5"><span class="ipt-kod">IPT</span><span class="ipt-no">5</span></label>
+          <label class="ipt-haft" style="--ipt-renk:#f472b6"><input type="radio" name="ipt" value="6"><span class="ipt-kod">IPT</span><span class="ipt-no">6</span></label>
+          <label class="ipt-haft" style="--ipt-renk:#facc15"><input type="radio" name="ipt" value="7"><span class="ipt-kod">IPT</span><span class="ipt-no">7</span></label>
+        </div>
+        <p class="ipucu-satir" id="iptIpucu" hidden>1. sınıf için IPT seçimi gerekmiyor.</p>
+      </section>
 
-<!-- ============================================================
-     ETKİNLİK LİSTESİ
-     ============================================================ -->
-<main id="icerik" aria-label="Etkinlikler"></main>
+      <section class="adim" aria-labelledby="baslikKod">
+        <div class="adim-bas">
+          <h2 id="baslikKod">Aylık kodunu gir</h2>
+          <span class="adim-not">Kodu öğretmeninden alabilirsin</span>
+        </div>
+        <div class="kod-satir">
+          <span class="kod-rehber" aria-hidden="true"><img src="assets/web/robi-rehber.webp" alt="" width="52" height="52"></span>
+          <div class="kod-kap" id="kodKap">
+            <span class="kod-kutu bos" aria-hidden="true"></span>
+            <span class="kod-kutu bos" aria-hidden="true"></span>
+            <span class="kod-kutu bos" aria-hidden="true"></span>
+            <span class="kod-kutu bos" aria-hidden="true"></span>
+            <input class="kod-girdi" id="kod" name="kod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" aria-label="Aylık kod, 4 hane" aria-describedby="kodYardim">
+          </div>
+          <button class="btn btn-gec" id="devam" type="submit">Etkinliklere geç <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="uyari hata" id="hata" role="alert" hidden></p>
+        <span id="kodYardim" hidden>Aylık kod 4 hanelidir ve her ay değişir.</span>
+        <p class="ipucu-satir">Önizleme kodları: 1. sınıf <b>1111</b> · 5. sınıf <b>1555</b> · 2 IPT <b>2222</b></p>
+      </section>
+    </form>
 
-<!-- ============================================================
-     FOOTER
-     ============================================================ -->
-<footer class="site-footer" aria-label="Site bilgileri">
-  <div class="footer-izgara">
-    <div class="footer-marka">
-      <a class="nav-marka" href="index.html">
-        <span class="nav-logo" aria-hidden="true"><img src="" alt="" id="footerRobi"></span>
-        <span class="nav-marka-yazi">Bilfen <b>DigiQuest</b></span>
-      </a>
-      <p>Bilfen DigiQuest · Bilişim Teknolojileri Etkileşimli Öğrenme Platformu. Öğrenciler keşfeder, kodlar ve üretir; öğretmenler tek yerden yönetir.</p>
-    </div>
-    <nav class="footer-baglantilar" aria-label="Alt bilgi bağlantıları">
-      <h4>Keşfet</h4>
-      <a href="#icerik">🧩 Etkinlikler</a>
-      <a href="#siniflar">🎓 Sınıflar</a>
-      <a href="etkinlik-ekle.html">✉️ Etkinlik Gönder</a>
-      <a href="panel.html">👩‍🏫 Öğretmen</a>
-      <a href="#nasil">ℹ️ Hakkında</a>
+    <p class="dipnot">🔒 Ad, e-posta veya şifre istemiyoruz. <b>Kod her ay değişir.</b></p>
+    <a class="ogretmen-link" href="panel.html">👩‍🏫 Öğretmen misin? Buradan giriş yap →</a>
+
+    <nav class="sayfa-linkler" aria-label="Tasarım sayfaları">
+      <a href="portal.html">Etkinlik havuzu</a>
+      <a href="panel.html">Öğretmen paneli</a>
+      <a href="etkinlik-gonder.html">Etkinlik gönder</a>
+      <a href="kilavuz.html">Kılavuz</a>
     </nav>
-    <div class="footer-hakkinda">
-      <h4>Bilfen Bilişim Zümresi</h4>
-      <p class="zumre">🎓 Bilfen Bilişim Zümresi</p>
-      <p class="mini">Etkinlikler saf HTML + CSS + JavaScript ile hazırlanır — internet gerekmez, tarayıcıda çalışır.</p>
-    </div>
-  </div>
-  <div class="footer-alt">
-    <span class="kurs">Bilişim Teknolojileri ve Yazılım Dersi</span>
-    <span>© <span id="yil">2026</span> Bilfen DigiQuest · Tüm hakları saklıdır.</span>
-  </div>
-</footer>
-
-<!-- ============================================================
-     ETKİNLİK DETAY MODALI (amaç / kazanım / süre)
-     ============================================================ -->
-<div class="detay-pencere" id="detayPencere" role="dialog" aria-modal="true" aria-labelledby="detayBaslik">
-  <div class="detay-kutu">
-    <div class="detay-gorsel">
-      <img id="detayGorsel" alt="">
-      <button class="detay-kapat" id="detayKapatBtn" title="Kapat (Esc)" aria-label="Kapat">✕</button>
-      <div class="detay-baslik" id="detayBaslik"></div>
-    </div>
-    <div class="detay-govde">
-      <div class="detay-bilgiler" id="detayBilgiler"></div>
-      <div class="detay-bolum">
-        <h4>🎯 Amaç</h4>
-        <p id="detayAmac"></p>
-      </div>
-      <div class="detay-bolum" id="detayKazanimKutu">
-        <h4>✅ Kazanımlar</h4>
-        <ul id="detayKazanimlar"></ul>
-      </div>
-      <div class="detay-bolum" id="detayMateryalKutu">
-        <h4>🧰 Gerekli Materyaller</h4>
-        <ul id="detayMateryaller"></ul>
-      </div>
-      <div class="detay-etiketler" id="detayEtiketler"></div>
-      <div class="detay-aksiyon">
-        <button class="btn btn-birincil" id="detayBaslatBtn">▶ Etkinliği Başlat</button>
-        <a class="btn btn-ikincil detay-tam-sayfa" id="detayTamSayfa" href="#" target="_blank" rel="noopener" title="Detay sayfasını yeni sekmede aç">📄 Tam sayfa</a>
-        <button class="btn btn-ikincil" id="detayKapatBtn2">Vazgeç</button>
-      </div>
-    </div>
-  </div>
+  </main>
 </div>
 
-<!-- ============================================================
-     OYNATMA PENCERESİ (modal)
-     ============================================================ -->
-<div class="oynat-pencere" id="pencere" role="dialog" aria-modal="true" aria-label="Etkinlik penceresi">
-  <div class="pencere-kutu">
-    <div class="pencere-baslik">
-      <div class="ad">🎮 <span id="etkinlikAdi"></span></div>
-      <div class="pencere-aksiyon">
-        <button class="pencere-tts" id="pencereTTS" title="Etkinlik açıklamasını sesli oku">🔊 Dinle</button>
-        <a id="yeniSekme" href="#" target="_blank" rel="noopener">↗ Yeni sekmede aç</a>
-        <button id="pencereKopyala" title="Ders planına ekleyebileceğiniz kalıcı bağlantıyı kopyala">🔗 Kopyala</button>
-        <button class="kapat" id="pencereKapat" title="Kapat (Esc)" aria-label="Kapat">✕</button>
-      </div>
-    </div>
-    <iframe id="etkinlikCerceve" title="Etkinlik" allow="autoplay; fullscreen"></iframe>
+<dialog id="yardim" aria-labelledby="yardimBaslik">
+  <div class="dialog-ic">
+    <h2 id="yardimBaslik">DigiQuest’e nasıl girerim?</h2>
+    <p>Üç adımda etkinlik havuzuna ulaşabilirsin.</p>
+    <ol style="margin:0 0 4px 18px;display:grid;gap:9px;font-size:.9rem;color:var(--murekkep-2)">
+      <li>Sınıfını seç.</li>
+      <li>Öğretmeninin paylaştığı aylık kodu yaz.</li>
+      <li>“Etkinliklere geç” düğmesine dokun.</li>
+    </ol>
+    <button type="button" class="dialog-kapat" id="yardimKapat">Anladım</button>
   </div>
-</div>
+</dialog>
 
-<script>
-/* ===== Portal arayüz davranışları: nav, scroll, yumuşak kaydırma ===== */
-(function () {
-  'use strict';
-  /* Kaydırınca nav'a gölge */
-  var nav = document.getElementById('ustNav');
-  function kaydirma() { nav.classList.toggle('kaydirildi', window.scrollY > 4); }
-  window.addEventListener('scroll', kaydirma, { passive: true });
-  kaydirma();
-
-  /* Hamburger menü */
-  var burger = document.getElementById('navBurger');
-  var menu = document.getElementById('navMenu');
-  function menuKapat() {
-    menu.classList.remove('acik');
-    burger.classList.remove('acik');
-    burger.setAttribute('aria-expanded', 'false');
-  }
-  burger.addEventListener('click', function () {
-    var acik = menu.classList.toggle('acik');
-    burger.classList.toggle('acik', acik);
-    burger.setAttribute('aria-expanded', String(acik));
-  });
-  menu.addEventListener('click', function (e) { if (e.target.closest('.nav-link')) menuKapat(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menuKapat(); });
-
-  /* Nav'daki bağlantılar — v2'de öğretmen düğmesi yok */
-
-  /* ===== Koyu / açık tema ===== */
-  var temaBtn = document.getElementById('temaBtn');
-  function temaUygula(tema) {
-    if (tema === 'koyu') document.documentElement.setAttribute('data-tema', 'koyu');
-    else document.documentElement.removeAttribute('data-tema');
-    if (temaBtn) {
-      temaBtn.textContent = tema === 'koyu' ? '☀️' : '🌙';
-      temaBtn.title = tema === 'koyu' ? 'Açık temaya geç' : 'Koyu temaya geç';
-      temaBtn.setAttribute('aria-label', temaBtn.title);
-    }
-    try { localStorage.setItem('bt_tema', tema); } catch (e) {}
-  }
-  if (temaBtn) {
-    temaBtn.textContent = document.documentElement.getAttribute('data-tema') === 'koyu' ? '☀️' : '🌙';
-    temaBtn.addEventListener('click', function () {
-      var koyu = document.documentElement.getAttribute('data-tema') === 'koyu';
-      temaUygula(koyu ? 'acik' : 'koyu');
-    });
-  }
-
-  /* Yıl bilgisini güncelle */
-  var yil = document.getElementById('yil');
-  if (yil) yil.textContent = String(new Date().getFullYear());
-})();
-</script>
-<script src="assets/portal-data.js"></script>
+<div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
+<script src="assets/tasarim.js"></script>
 <script>
 (function () {
   'use strict';
-  const $ = id => document.getElementById(id);
+  var form = document.getElementById('girisForm');
+  var siniflar = Array.prototype.slice.call(document.querySelectorAll('input[name="sinif"]'));
+  var iptler = Array.prototype.slice.call(document.querySelectorAll('input[name="ipt"]'));
+  var iptAlan = document.getElementById('iptAlan');
+  var iptIpucu = document.getElementById('iptIpucu');
+  var iptNot = document.getElementById('iptNot');
+  var kod = document.getElementById('kod');
+  var kutular = Array.prototype.slice.call(document.querySelectorAll('.kod-kutu'));
+  var devam = document.getElementById('devam');
+  var hata = document.getElementById('hata');
 
-  /* ============ ETKİNLİK VERİLERİ ============
-     Veriler ve özel etkinlik yükleyicisi assets/portal-data.js modülündedir.
-     Yeni etkinlik: games/<isim>/index.html + thumbnails/<isim>.jpg +
-     portal-data.js içindeki ETKINLIKLER listesine tek satır.
-     Detay alanları (amac, kazanimlar, sure, materyaller, nasil) etkinlik.html
-     detay sayfasında otomatik görünür. */
-
-  /* ============ ETKİNLİK VERİLERİ ============
-     Yeni etkinlik eklemek için:
-     1. games/<isim>/index.html dosyanı ekle
-     2. thumbnails/<isim>.jpg önizleme görüntüsünü ekle
-     3. Aşağıya tek bir satır ekle:
-        kategoriler: [5]            → yalnızca 5 IPT kategorisinde         kategoriler: [2,3,4,5,6,7]  → bütün IPT kategorilerinde
-        siniflar: [1,2,3,4,5,6,7]   → 1-7. sınıflarda (isteğe bağlı)
-        ogretmen: true              → yalnız ÖĞRETMEN kategorisinde (tahta etkinliği)
-  /* ---------- Etkinlik verileri artık paylaşılan modülde ----------
-     ETKINLIKLER, KATEGORILER, KATEGORI_RENK, SUPABASE_CONFIG,
-     OZEL_ETKINLIKLER, seviyeleriCoz, ozelOnizlemeSvg ve ozelEtkinlikleriYukle
-     assets/portal-data.js içinde (etkinlik.html detay sayfası da kullanır). */
-
-  /* ---------- Seviye filtresi (açılır menü) ---------- */
-  let aktifFiltre = 'tumu';
-  let secimKaynagi = 'menu'; // 'sinif' → çiplerden (N. Sınıf), 'menu' → IPT açılır menüsünden (N IPT)
-  const seviyeDugme = $('seviyeDugme');
-  const seviyeListe = $('seviyeListe');
-
-  function menuKapat() {
-    seviyeListe.classList.remove('acik');
-    seviyeDugme.setAttribute('aria-expanded', 'false');
-  }
-  function menuAcKapat() {
-    const acik = seviyeListe.classList.toggle('acik');
-    seviyeDugme.setAttribute('aria-expanded', acik ? 'true' : 'false');
-  }
-  /* Sınıf çipleri ve IPT açılır menüsü aynı seviyeyi seçer: sınıf N = N IPT
-     (1. sınıfın IPT kategorisi yoktur; orada yalnız sınıf bazlı etkinlikler görünür).
-     Başlık, seçimin kaynağına göre yazılır: çipten “N. Sınıf”, IPT menüsünden “N IPT”. */
-  function secimYap(deger, kaynak) {
-    /* (v2) Kod kapısıyla girildiyse seviye kilidi: başka sınıf/IPT seçilemez,
-       öğrenci yalnız kendi seviyesinin (ve herkese açığın) etkinliklerini görür. */
-    var _og = window.ogrenciSeviyesi ? window.ogrenciSeviyesi() : null;
-    if (_og && deger !== 'tumu' && deger !== '__arama' && parseInt(deger, 10) !== parseInt(_og.slice(1), 10)) return;
-    aktifFiltre = deger;
-    secimKaynagi = kaynak || 'menu';
-    menuKapat();
-    /* Arama yapılıyorsa temizle — filtre seçimi aramayı devre dışı bırakır */
-    var _ak = document.getElementById('aramaKutu');
-    if (_ak && _ak.value) {
-      _ak.value = '';
-      var _at = document.getElementById('aramaTemizle'); if (_at) _at.hidden = true;
-      var _as = document.getElementById('aramaSonuc'); if (_as) _as.hidden = true;
-      var _ao = document.getElementById('aramaOneri'); if (_ao) _ao.hidden = true;
-    }
-    render();
-  }
-  function seviyeListeCiz() {
-    const secenekler = [{ d: 'tumu', e: '🗂️ Tümü' }].concat(KATEGORILER.map(k => ({ d: String(k.no), e: k.ad })));
-    seviyeListe.innerHTML = '';
-    secenekler.forEach(s => {
-      const o = document.createElement('button');
-      o.type = 'button';
-      o.className = 'dd-secenek' + (aktifFiltre === s.d ? ' secili' : '');
-      o.setAttribute('role', 'option');
-      o.setAttribute('aria-selected', String(aktifFiltre === s.d));
-      o.innerHTML = s.e + (aktifFiltre === s.d ? ' <span class="tik">✓</span>' : '');
-      o.onclick = () => secimYap(s.d, 'menu');
-      seviyeListe.appendChild(o);
-    });
-  }
-  function numaralarCiz() {
-    const kutu = $('numaralar');
-    kutu.innerHTML = '';
-    for (let n = 1; n <= 7; n++) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'numara' + (aktifFiltre === String(n) ? ' secili' : '');
-      b.textContent = n;
-      b.title = n + '. sınıf';
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', String(aktifFiltre === String(n)));
-      b.onclick = () => secimYap(aktifFiltre === String(n) ? 'tumu' : String(n), 'sinif');
-      kutu.appendChild(b);
+  function hataGoster(metin) {
+    hata.textContent = metin || '';
+    hata.hidden = !metin;
+    if (metin) {
+      hata.style.animation = 'none';
+      void hata.offsetWidth;
+      hata.style.animation = '';
     }
   }
-  seviyeDugme.addEventListener('click', menuAcKapat);
-  /* 🔑 Kod Değiştir — kapıyı tekrar aç (farklı sınıf / yeni aylık kod) */
-  var kapiYenileBtn = document.getElementById('kapiYenile');
-  if (kapiYenileBtn) kapiYenileBtn.addEventListener('click', function () {
-    if (window.kapiSilGlobal) window.kapiSilGlobal();
-    location.reload();
-  });
-  document.addEventListener('click', e => { if (!e.target.closest('.dd')) menuKapat(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') menuKapat(); });
 
-  /* ---------- canvas-confetti ---------- */
-  function confettiYukle() { if (typeof confetti !== 'undefined') return; }
-  function confettiTamamla() {
-    if (typeof confetti === 'undefined') return;
-    confetti({ particleCount: 120, spread: 90, origin: { y: 0.6 }, colors: ['#6366f1','#ec4899','#f59e0b','#10b981','#ef4444','#3b82f6'] });
-    setTimeout(function () { confetti({ particleCount: 80, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#a855f7','#f97316','#22c55e'] }); }, 250);
-    setTimeout(function () { confetti({ particleCount: 80, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ec4899','#eab308','#06b6d4'] }); }, 400);
-  }
-  function confettiRozet() { if (typeof confetti === 'undefined') return; confetti({ particleCount: 60, spread: 70, origin: { y: 0.5 }, shapes: ['star'], colors: ['#fbbf24','#f59e0b','#f97316','#ef4444'] }); }
-  function confettiSiralama() { if (typeof confetti === 'undefined') return; confetti({ particleCount: 40, spread: 60, startVelocity: 30, origin: { y: 0.7 }, colors: ['#fbbf24','#c084fc','#38bdf8'] }); }
-  function confettiHosGeldin() { if (typeof confetti === 'undefined') return; confetti({ particleCount: 25, spread: 40, startVelocity: 20, gravity: 0.8, origin: { y: 0.3 }, colors: ['#6366f1','#a78bfa','#c4b5fd'] }); }
-  function confettiPuan() { if (typeof confetti === 'undefined') return; confetti({ particleCount: 35, spread: 50, startVelocity: 25, origin: { y: 0.6 }, shapes: ['circle'], colors: ['#fbbf24','#f59e0b','#eab308'] }); }
-
-  /* ---------- Akıllı arama ----------
-     Sadece başlık değil: açıklama, etiket, sınıf ("6. sınıf"), seviye ("6 ipt"),
-     konu alanı ve eş anlamlılar (kod→programlama, robotik→robi vb.) aranır.
-     Sonuçlar canlı olarak listelenir ve "N etkinlik bulundu" şeridi gösterilir. */
-  const ARAMA_ES_ANLAM = {
-    'yapay zeka': 'yapay zeka ai zeka robot',
-    'ai': 'yapay zeka ai zeka',
-    'oyun': 'etkilesim zeka cark carkifelek bilisim',
-    'kodlama': 'kodlama kod programlama yazilim algoritma',
-    'kod': 'kodlama kod programlama yazilim',
-    'programlama': 'programlama kodlama kod yazilim',
-    'yazilim': 'yazilim kodlama kod programlama',
-    'robot': 'robot robotik robi',
-    'robotik': 'robotik robot robi',
-    'robi': 'robi robot robotik',
-    'cark': 'cark carkifelek cevir isim secme',
-    'carkifelek': 'carkifelek cark isim secme tanisma',
-    'tanisma': 'tanisma karsilasma isim cark sinif turu',
-    'sinif': 'sinif siniflar sinif turu seviye',
-    'bilgisayar': 'bilgisayar donanim tekno tur sanal sinif',
-    'donanim': 'donanim bilgisayar teknoloji',
-    'internet': 'internet guvenlik dijital',
-    'guvenlik': 'guvenlik internet sifre dijital',
-    'algoritma': 'algoritma kodlama mantik problem',
-    'matematik': 'matematik sayi islem mantik',
-    'ingilizce': 'ingilizce kelime dil',
-    'tasarim': 'tasarim cizim dijital sanat',
-    'etkinlik': 'etkinlik aktivite calisma',
-    'ara': 'etkinlik aktivite'
-  };
-  /* Türkçe küçük harf normalizasyonu (ı/i/ş/ğ/ü/ö/ç). */
-  function metinNormallestir(s) {
-    return (s || '')
-      .toLocaleLowerCase('tr')
-      .replace(/[ıİ]/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
-      .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c')
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .replace(/\s+/g, ' ').trim();
-  }
-  /* Sınıf deseni: "6. sınıf", "6 sinif", "6.sinif", "6. sınıftaki" → sınıf filtresi */
-  function sinifTespit(norm) {
-    var m = norm.match(/(?:^|\s)([1-7])(?:\s*(?:\.|:)|\s+(?:sinif|sinifta|siniflar|sinifinda|ci|si|cu|cu|inci|nci|uncu))\b/);
-    return m ? parseInt(m[1], 10) : null;
-  }
-  /* IPT deseni: "6 ipt", "ipt 6" → IPT filtresi */
-  function iptTespit(norm) {
-    var m = norm.match(/(?:^|\s)(?:ipt|ivr)(?:\s*|\s)([1-7])\b/) || norm.match(/(?:^|\s)([1-7])\s*ipt\b/);
-    return m ? parseInt(m[1], 10) : null;
-  }
-  /* Etkinliğin aranabilir düz metni (önbelleklenir). */
-  function aramaMetni(e) {
-    if (e.__arama) return e.__arama;
-    var parcalar = [
-      e.ad || '', e.aciklama || '', (e.etiketler || []).join(' ')
-    ];
-    (e.kazanimlar || []).forEach(k => parcalar.push(k));
-    (e.materyaller || []).forEach(m => parcalar.push(m));
-    if (e.amac) parcalar.push(e.amac);
-    if (e.ogretmen) parcalar.push('ogretmen ogretmen araci tahta akilli tahta sinif yonetimi');
-    (e.kategoriler || []).forEach(n => parcalar.push(n + ' ipt ' + n + '. sinif'));
-    (e.siniflar || []).forEach(n => parcalar.push(n + '. sinif'));
-    if ((e.kategoriler || []).length >= KATEGORILER.length) parcalar.push('tum seviyeler butun siniflar');
-    var metin = metinNormallestir(parcalar.join(' '));
-    e.__arama = metin;
-    return metin;
-  }
-  function etkinligiAra(sorgu) {
-    var norm = metinNormallestir(sorgu);
-    if (!norm) return null;
-    /* Arama da öğrenci seviyesi filtresine tabidir: başka sınıfın etkinlikleri aranmaz */
-    var _ogSeviye = window.ogrenciSeviyesi ? window.ogrenciSeviyesi() : null;
-    var _ogNo = _ogSeviye ? (parseInt(_ogSeviye.slice(1), 10) || 0) : 0;
-    var tum = ETKINLIKLER.concat(OZEL_ETKINLIKLER).filter(function (o) {
-      if (o.ogretmen) return false;
-      if (!_ogSeviye) return true;
-      if (o.herkese === true) return true;
-      return _ogSeviye.charAt(0) === 's'
-        ? (o.siniflar || []).indexOf(_ogNo) >= 0
-        : (o.kategoriler || []).indexOf(_ogNo) >= 0;
+  /* 1. sınıfta IPT gerekmez */
+  function iptDurumu() {
+    var secili = document.querySelector('input[name="sinif"]:checked');
+    var birinci = secili && secili.value === '1';
+    iptAlan.setAttribute('data-pasif', birinci ? '1' : '0');
+    iptler.forEach(function (i) {
+      i.disabled = !!birinci;
+      if (birinci) i.checked = false;
     });
-    var sinif = sinifTespit(norm), ipt = iptTespit(norm);
-    /* Sorgu + eş anlamlı genişletmeleri */
-    var terimler = [norm];
-    Object.keys(ARAMA_ES_ANLAM).forEach(function (anahtar) {
-      if (norm.indexOf(anahtar) !== -1) terimler.push(ARAMA_ES_ANLAM[anahtar]);
-    });
-    var terimListesi = terimler.join(' ').split(' ').filter(Boolean);
-    var sonuc = tum.filter(function (e) {
-      var metin = ' ' + aramaMetni(e) + ' ';
-      /* Sınıf/IPT eşleşmesi (varsa şart) — seviye seçilmemiş (herkese) olanlar aramaya da girer */
-      if (sinif && !(e.siniflar || []).includes(sinif) && !(e.kategoriler || []).includes(sinif) && !((e.kategoriler || []).length >= KATEGORILER.length) && e.herkese !== true) return false;
-      if (ipt && !((e.kategoriler || []).includes(ipt) || (e.kategoriler || []).length >= KATEGORILER.length) && e.herkese !== true) return false;
-      /* En az bir terim geçmelidir */
-      return terimListesi.some(function (t) { return t.length >= 2 && metin.indexOf(t) !== -1; });
-    });
-    return { sonuc: sonuc, sinif: sinif, ipt: ipt, toplam: tum.length };
+    iptIpucu.hidden = !birinci;
+    iptNot.textContent = birinci ? 'Bu sınıfta gerekmiyor' : 'Gerekiyorsa seç';
   }
+  siniflar.forEach(function (r) { r.addEventListener('change', function () { hataGoster(''); iptDurumu(); }); });
+  iptler.forEach(function (r) { r.addEventListener('change', function () { hataGoster(''); }); });
+  iptDurumu();
 
-  var aramaDurumu = { sorgu: '' };
-  const aramaGirdi = $('aramaKutu');
-  const aramaTemizleBtn = $('aramaTemizle');
-  const aramaSonucKutu = $('aramaSonuc');
-  const aramaOneriKutu = $('aramaOneri');
-
-  function aramaDurumYazi(bulunan, toplam, sinif, ipt) {
-    var ek = [];
-    if (sinif) ek.push(sinif + '. sınıf');
-    if (ipt) ek.push(ipt + ' IPT');
-    var kapsam = ek.length ? ' (' + ek.join(' · ') + ')' : '';
-    if (!bulunan) {
-      /* Sınıf arandıysa net cevap ver: o sınıf için etkinlik yok (yanlış kelime değil) */
-      if (sinif) return '🎓 ' + sinif + '. sınıf için henüz etkinlik yok — öğretmenin bu sınıfa yüklediği etkinlikler burada listelenecek.';
-      if (ipt) return '🗂️ ' + ipt + ' IPT için henüz etkinlik yok — öğretmenin yüklediği etkinlikler burada listelenecek.';
-      return '⛔ "' + aramaDurumu.sorgu.trim() + '" için etkinlik bulunamadı — başka bir kelime dene (örn. “robotik”, “kodlama”, “bilgisayar”).';
-    }
-    return '✅ <b>' + bulunan + ' etkinlik bulundu</b>' + kapsam + ' — <a href="#icerik" id="aramaIncele">Etkinliklere göz at →</a>';
+  /* 4 haneli kod kutuları */
+  function kodCiz() {
+    var v = kod.value.replace(/\D/g, '').slice(0, 4);
+    if (v !== kod.value) kod.value = v;
+    kutular.forEach(function (k, i) {
+      var d = v.charAt(i);
+      k.textContent = d;
+      k.className = 'kod-kutu' + (d ? ' dolu' : ' bos');
+    });
+    devam.disabled = v.length !== 4;
   }
-  function aramaUygula() {
-    var sorgu = aramaGirdi.value || '';
-    aramaDurumu.sorgu = sorgu;
-    aramaTemizleBtn.hidden = !sorgu;
-    if (!sorgu.trim()) {
-      aramaSonucKutu.hidden = true;
-      aramaOneriKutu.hidden = true;
-      aktifFiltre = 'tumu'; secimKaynagi = 'menu';
-      render();
+  kod.addEventListener('input', function () { hataGoster(''); kodCiz(); });
+  kod.addEventListener('focus', kodCiz);
+  kod.addEventListener('blur', kodCiz);
+  document.getElementById('kodKap').addEventListener('click', function () { kod.focus(); });
+  kodCiz();
+
+  /* Gönderim: demo kod doğrulaması */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var seciliSinif = document.querySelector('input[name="sinif"]:checked');
+    if (!seciliSinif) {
+      hataGoster('Devam etmek için sınıfını seç.');
+      var ilk = document.querySelector('.sinif-kart');
+      if (ilk) ilk.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return;
     }
-    var r = etkinligiAra(sorgu);
-    if (!r) return;
-    aramaSonucKutu.innerHTML = aramaDurumYazi(r.sonuc.length, r.toplam, r.sinif, r.ipt);
-    aramaSonucKutu.hidden = false;
-    aramaOneriKutu.hidden = true;
-    /* Sonuçları canlı listele: tek bölüm, bulunanlar sırayla */
-    aktifFiltre = '__arama'; secimKaynagi = 'arama';
-    var icerik = $('icerik');
-    icerik.innerHTML = '';
-    if (r.sonuc.length) {
-      var bolum = document.createElement('section');
-      bolum.className = 'sinifli';
-      var baslik = document.createElement('div');
-      baslik.className = 'sinif-baslik';
-      var seviye = document.createElement('span');
-      seviye.className = 'seviye';
-      seviye.style.background = 'linear-gradient(135deg, #6366f1, #a855f7)';
-      seviye.textContent = '🔍 Arama';
-      var h2 = document.createElement('h2');
-      h2.textContent = 'Arama Sonuçları';
-      var cizgi = document.createElement('span');
-      cizgi.className = 'cizgi';
-      baslik.append(seviye, h2, cizgi);
-      var kartlar = document.createElement('div');
-      kartlar.className = 'kartlar';
-      /* (v2.9.6) Arama sonuçları da en yeni önce sıralanır */
-      enYeniOnce(r.sonuc).forEach(function (o, i) { kartlar.appendChild(kartYap(o, i)); });
-      bolum.append(baslik, kartlar);
-      icerik.appendChild(bolum);
-      setTimeout(function () { gsapKartGiris(); gsapKartHover(); }, 100);
-    } else {
-      var bos = document.createElement('div');
-      bos.className = 'bos-kart';
-      bos.style.minHeight = '220px';
-      bos.innerHTML = '<div class="buyuk">🔍</div><p>Aradığın etkinliği bulamadık. <b>Robotik</b>, <b>bilgisayar</b> ya da <b>çarkıfelek</b> gibi kelimelerle tekrar dene! 🚀</p>';
-      icerik.appendChild(bos);
-    }
-  }
-  /* Dropdown önerileri: etkinlik adları + sınıf desenleri */
-  function onerilerCiz(sorgu) {
-    var norm = metinNormallestir(sorgu);
-    if (!norm || norm.length < 2) { aramaOneriKutu.hidden = true; return; }
-    var r = etkinligiAra(sorgu);
-    if (!r) { aramaOneriKutu.hidden = true; return; }
-    var oneriler = [];
-    if (r.sinif) oneriler.push({ yazi: r.sinif + '. sınıf etkinlikleri', sorgu: r.sinif + '. sınıf', ikon: '🎓' });
-    if (r.ipt) oneriler.push({ yazi: r.ipt + ' IPT etkinlikleri', sorgu: r.ipt + ' ipt', ikon: '🗂️' });
-    r.sonuc.slice(0, 5).forEach(function (e) {
-      oneriler.push({ yazi: e.ad, sorgu: e.ad, ikon: '🧩', etkinlik: e });
-    });
-    if (!oneriler.length) oneriler.push({ yazi: 'Sonuç yok — öner: robotik, kodlama, yapay zeka', sorgu: '', ikon: '💡', pasif: true });
-    aramaOneriKutu.innerHTML = '';
-    oneriler.slice(0, 7).forEach(function (o) {
-      var d = document.createElement('button');
-      d.type = 'button';
-      d.className = 'arama-oneri-item' + (o.pasif ? ' pasif' : '');
-      d.setAttribute('role', 'option');
-      d.innerHTML = '<span class="oi-ikon" aria-hidden="true">' + o.ikon + '</span>' + o.yazi + (o.pasif ? '' : ' <span class="oi-ok" aria-hidden="true">→</span>');
-      d.onclick = function () {
-        if (o.pasif) return;
-        /* Etkinlik adına tıklandı → etkinliği doğrudan aç (detay modalı) */
-        if (o.etkinlik) {
-          aramaOneriKutu.hidden = true;
-          detayAc(o.etkinlik);
-          return;
-        }
-        /* Sınıf / IPT önerisi → aramayı uygula ve sonuçlara kaydır */
-        aramaGirdi.value = o.sorgu;
-        aramaUygula();
-        aramaSonucKutu.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      };
-      aramaOneriKutu.appendChild(d);
-    });
-    aramaOneriKutu.hidden = false;
-  }
-  if (aramaGirdi) {
-    var _aramaZaman;
-    aramaGirdi.addEventListener('input', function () {
-      clearTimeout(_aramaZaman);
-      _aramaZaman = setTimeout(function () {
-        var _uzunluk = (aramaGirdi.value || '').trim().length;
-        if (_uzunluk >= 2) onerilerCiz(aramaGirdi.value);
-        else { aramaOneriKutu.hidden = true; }
-        /* Her durumda uygula: kutu temizlenince normal liste geri gelsin */
-        aramaUygula();
-      }, 140);
-    });
-    aramaGirdi.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        aramaOneriKutu.hidden = true;
-        /* Tam isim eşleşmesi varsa etkinliği doğrudan aç */
-        var _q = (aramaGirdi.value || '').trim();
-        var _r = _q ? etkinligiAra(_q) : null;
-        var _tam = _r ? (_r.sonuc || []).find(function (x) { return metinNormallestir(x.ad) === metinNormallestir(_q); }) : null;
-        if (_tam) { detayAc(_tam); return; }
-        aramaUygula();
-        if (_q) aramaSonucKutu.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-      if (e.key === 'Escape') { aramaGirdi.value = ''; aramaUygula(); aramaGirdi.blur(); }
-    });
-    aramaGirdi.addEventListener('focus', function () { if ((aramaGirdi.value || '').trim().length >= 2) onerilerCiz(aramaGirdi.value); });
-    document.addEventListener('click', function (e) { if (!e.target.closest('.hero-arama')) aramaOneriKutu.hidden = true; });
-  }
-  if (aramaTemizleBtn) aramaTemizleBtn.addEventListener('click', function () { aramaGirdi.value = ''; aramaUygula(); aramaGirdi.focus(); });
-  if (aramaSonucKutu) aramaSonucKutu.addEventListener('click', function (e) { if (e.target.id === 'aramaIncele') { aramaSonucKutu.hidden = true; } });
-
-  /* (v2.7.10) Arama yerleşimi: geniş ekranda üst nav'de (tema butonunun solu),
-     dar ekranda hero'ya taşınır — hero 120px sade düzende arama nav'de durur. */
-  var navAramaYuva = $('navArama');
-  var aramaGenisMq = window.matchMedia ? window.matchMedia('(min-width: 1200px)') : null;
-  function aramaYerlesim() {
-    if (!navAramaYuva || !aramaGirdi || !aramaSonucKutu) return;
-    var kutu = aramaGirdi.closest('.hero-arama');
-    var cta = document.querySelector('.hero-cta');
-    var genis = aramaGenisMq ? aramaGenisMq.matches : false;
-    if (genis) {
-      if (kutu.parentNode !== navAramaYuva) { navAramaYuva.appendChild(kutu); navAramaYuva.appendChild(aramaSonucKutu); }
-      navAramaYuva.hidden = false;
-      aramaGirdi.placeholder = 'Etkinlik ara…';
-    } else {
-      if (cta && kutu.parentNode !== cta.parentNode) {
-        cta.parentNode.insertBefore(kutu, cta);
-        cta.parentNode.insertBefore(aramaSonucKutu, cta);
-      }
-      navAramaYuva.hidden = true;
-      aramaGirdi.placeholder = 'Etkinlik ara — “robotik”, “6. sınıf”, “yapay zeka”…';
-    }
-  }
-  aramaYerlesim();
-  if (aramaGenisMq) {
-    if (aramaGenisMq.addEventListener) aramaGenisMq.addEventListener('change', aramaYerlesim);
-    else if (aramaGenisMq.addListener) aramaGenisMq.addListener(aramaYerlesim);
-  }
-
-  /* ===== GSAP Animations ===== */
-  var gsapReady = typeof gsap !== 'undefined';
-  
-  /* Kart giriş animasyonu — yalnızca GÖRÜNÜR kartlara uygulanır (gizli/ekran-dışı kartlar etkilenmez) */
-  function gsapKartGiris() {
-    if (!gsapReady) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var gorunen = [];
-    document.querySelectorAll('.kart').forEach(function (k) {
-      if (k.offsetParent !== null && k.offsetHeight > 0) gorunen.push(k);
-    });
-    if (!gorunen.length) return;
-    gsap.fromTo(gorunen, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.07, ease: 'power2.out', clearProps: 'all' });
-  }
-  
-  /* Kart hover efekti — CSS :hover ile çakışmasın diye yalnız gölge yumuşatılır */
-  function gsapKartHover() {
-    if (!gsapReady) return;
-    document.querySelectorAll('.kart').forEach(function(kart) {
-      kart.addEventListener('mouseenter', function() {
-        gsap.to(kart, { boxShadow: '0 22px 44px rgba(37,99,235,0.22)', duration: 0.25, ease: 'power2.out' });
-      });
-      kart.addEventListener('mouseleave', function() {
-        gsap.to(kart, { boxShadow: '0 1px 2px rgba(15,31,75,0.06), 0 4px 14px rgba(15,31,75,0.07)', duration: 0.25, ease: 'power2.out' });
-      });
-    });
-  }
-  
-  /* Buton tıklama animasyonu */
-  function gsapButonTikla(btn) {
-    if (!gsapReady || !btn) return;
-    gsap.fromTo(btn, 
-      { scale: 1 }, 
-      { scale: 0.92, duration: 0.1, yoyo: true, repeat: 1, ease: 'power2.inOut' }
-    );
-  }
-  
-  /* Sayfa geçiş animasyonu */
-  function gsapSayfaGecis(yeniSayfa) {
-    if (!gsapReady || !yeniSayfa) return;
-    gsap.fromTo(yeniSayfa, 
-      { opacity: 0, x: 0, y: 14 }, 
-      { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }
-    );
-  }
-  
-  /* Rozet kazanma animasyonu */
-  function gsapRozetKazan(el) {
-    if (!gsapReady || !el) return;
-    gsap.fromTo(el, 
-      { scale: 0, rotation: -180 }, 
-      { scale: 1, rotation: 0, duration: 0.8, ease: 'elastic.out(1, 0.3)' }
-    );
-  }
-  
-  /* Skor artışı animasyonu */
-  function gsapSkorArtir(el) {
-    if (!gsapReady || !el) return;
-    gsap.fromTo(el, 
-      { scale: 1.5, color: '#22c55e' }, 
-      { scale: 1, color: '#6366f1', duration: 0.6, ease: 'elastic.out(1, 0.5)' }
-    );
-  }
-  
-  /* Hata titreşim animasyonu */
-  function gsapHataTitresim(el) {
-    if (!gsapReady || !el) return;
-    gsap.fromTo(el, 
-      { x: -10 }, 
-      { x: 10, duration: 0.08, repeat: 5, yoyo: true, ease: 'power2.inOut', onComplete: function() { gsap.set(el, { x: 0 }); } }
-    );
-  }
-  
-  /* Başarı animasyonu */
-  function gsapBasariEfekti() {
-    if (!gsapReady) return;
-    var overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(34,197,94,0.2);z-index:9999;pointer-events:none';
-    document.body.appendChild(overlay);
-    gsap.fromTo(overlay, 
-      { opacity: 1 }, 
-      { opacity: 0, duration: 1, ease: 'power2.out', onComplete: function() { overlay.remove(); } }
-    );
-  }
-
-  /* ---------- Text-to-Speech (Web Speech API) ---------- */
-  var ttsSynth = window.speechSynthesis || null;
-  var ttsSes = null;
-  var ttsCalisiyor = false;
-  function ttsSesBul() {
-    if (!ttsSynth || ttsSes) return;
-    var sesler = ttsSynth.getVoices();
-    if (!sesler.length) {
-      ttsSynth.onvoiceschanged = function () {
-        var s = ttsSynth.getVoices();
-        ttsSes = s.find(function (v) { return v.lang && v.lang.indexOf('tr') === 0; }) || s[0] || null;
-      };
-    } else {
-      ttsSes = sesler.find(function (v) { return v.lang && v.lang.indexOf('tr') === 0; }) || sesler[0] || null;
-    }
-  }
-  ttsSesBul();
-  function ttsOku(metin, callback) {
-    if (!metin || !ttsSynth) { if (callback) callback(); return; }
-    if (ttsCalisiyor) { ttsSynth.cancel(); ttsCalisiyor = false; if (callback) callback(); return; }
-    ttsSesBul();
-    ttsCalisiyor = true;
-    var u = new SpeechSynthesisUtterance(metin);
-    u.rate = 0.85; u.pitch = 1.0; u.volume = 1.0; u.lang = 'tr-TR';
-    if (ttsSes) u.voice = ttsSes;
-    u.onend = function () { ttsCalisiyor = false; if (callback) callback(); };
-    u.onerror = function () { ttsCalisiyor = false; if (callback) callback(); };
-    ttsSynth.speak(u);
-  }
-  function ttsDurdur() {
-    if (ttsSynth) ttsSynth.cancel();
-    ttsCalisiyor = false;
-  }
-
-  /* ---------- Kart ---------- */
-  /* (v2.3) Pasif etkinlik bilgisi: açılışı beklenen (tarihli), kapalı veya
-     süresi dolmuş etkinlik kartı soluk-gri görünür, tıklanamaz.
-     Açılışı beklenen kartta açılış tarihi + heyecanlı GERİ SAYIM panosu gösterilir.
-     Kural bütün etkinlik türleri için geçerlidir (şu an ve gelecekte eklenecekler). */
-  function pasifBilgi(etkinlik) {
-    if (etkinlik.ogretmen) return null;
-    var now = Date.now();
-    var acilisMs = etkinlik.acilis ? new Date(etkinlik.acilis).getTime() : 0;
-    var kapanisMs = etkinlik.kapanis ? new Date(etkinlik.kapanis).getTime() : 0;
-    /* İçerik yalnız aktif + tarih penceresi içindeyken döner (sunucu görünümü);
-       özel etkinlikte içerik yokluğu pasifliğin kesin işaretidir. */
-    var icerikYok = etkinlik.ozel === true ? !etkinlik.ozelIcerik : (etkinlik.acik === false);
-    if (acilisMs && now < acilisMs) {
-      var t;
-      try { t = new Date(etkinlik.acilis).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); } catch (e) { t = etkinlik.acilis; }
-      return {
-        rozet: '📅 ' + t + ' günü açılacak',
-        mesaj: '📅 Bu etkinlik ' + t + ' tarihinde açılacak — geri sayım başladı!',
-        acilisMs: acilisMs
-      };
-    }
-    if (kapanisMs && now > kapanisMs) return { rozet: '⏰ Süresi doldu', mesaj: '⏰ Bu etkinliğin süresi doldu.' };
-    if (!icerikYok) return null;
-    return { rozet: '🔒 Kapalı', mesaj: '🔒 Bu etkinlik şu an kapalı. Öğretmenin açması gerek.' };
-  }
-
-  /* (v2.3) Geri sayım panosu: hedef ana kadar canlı sayaç çizer.
-     Hedef geçince liste sunucudan tazelenir; etkinlik açıldıysa normal karta döner.
-     (v2.7) Panelde ayrıca yayın (açılış) tarihi açıkça gösterilir. */
-  function geriSayimYap(hedefMs) {
-    const kutu = document.createElement('div');
-    kutu.className = 'geri-sayim';
-    kutu.setAttribute('data-hedef', String(hedefMs));
-    var tarihSatir = '';
-    try {
-      var d = new Date(hedefMs);
-      tarihSatir = '📅 Açılış: ' + d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' }) +
-        ', ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-    } catch (e) { tarihSatir = ''; }
-    kutu.innerHTML =
-      '<div class="gs-baslik">🎉 Açılışa kalan süre</div>' +
-      '<div class="gs-satir">' +
-      '  <div class="gs-birim"><b data-gs="gun">0</b><span>GÜN</span></div>' +
-      '  <div class="gs-birim"><b data-gs="saat">00</b><span>SAAT</span></div>' +
-      '  <div class="gs-birim"><b data-gs="dk">00</b><span>DAKİKA</span></div>' +
-      '  <div class="gs-birim"><b data-gs="sn">00</b><span>SANİYE</span></div>' +
-      '</div>' +
-      (tarihSatir ? '<div class="gs-tarih">' + tarihSatir + '</div>' : '');
-    return kutu;
-  }
-  function ikiHane(n) { return (n < 10 ? '0' : '') + n; }
-  var geriSayimTazeleme = 0;
-  function geriSayimlariGuncelle() {
-    var simdi = Date.now();
-    var sayaclar = document.querySelectorAll('.geri-sayim[data-hedef]');
-    var bitti = false;
-    for (var i = 0; i < sayaclar.length; i++) {
-      var k = sayaclar[i];
-      var hedef = parseInt(k.getAttribute('data-hedef'), 10) || 0;
-      var kalan = hedef - simdi;
-      if (kalan <= 0) { bitti = true; continue; }
-      var snToplam = Math.floor(kalan / 1000);
-      var el;
-      if ((el = k.querySelector('[data-gs="gun"]'))) el.textContent = String(Math.floor(snToplam / 86400));
-      if ((el = k.querySelector('[data-gs="saat"]'))) el.textContent = ikiHane(Math.floor((snToplam % 86400) / 3600));
-      if ((el = k.querySelector('[data-gs="dk"]'))) el.textContent = ikiHane(Math.floor((snToplam % 3600) / 60));
-      if ((el = k.querySelector('[data-gs="sn"]'))) el.textContent = ikiHane(snToplam % 60);
-    }
-    /* Süre doldu: içeriği sunucudan tazele (açılan etkinlik normal karta döner) */
-    if (bitti && simdi - geriSayimTazeleme > 5000) {
-      geriSayimTazeleme = simdi;
-      ozelEtkinlikleriYukle().then(function () { render(); }).catch(function () { render(); });
-    }
-  }
-  setInterval(geriSayimlariGuncelle, 1000);
-
-  function kartYap(etkinlik, sira) {
-    const kart = document.createElement('article');
-    const pasif = pasifBilgi(etkinlik);
-    kart.className = 'kart' + (pasif ? ' pasif' : '');
-    kart.style.animationDelay = (sira % 4) * 45 + (sira % 3) * 25 + 'ms';
-    /* Kart vurgu rengi: öğretmen araçları → gök mavisi, tüm seviyeler → turuncu,
-       aksi halde etkinliğin ilk kategorisinin gökkuşağı rengi */
-    let vurgu = '#8b5cf6';
-    if (etkinlik.ogretmen) vurgu = '#0ea5e9';
-    else if ((etkinlik.kategoriler || []).length >= KATEGORILER.length) vurgu = '#ff7a3d';
-    else if ((etkinlik.kategoriler || [])[0]) vurgu = KATEGORI_RENK[(etkinlik.kategoriler[0] - 2) % KATEGORI_RENK.length];
-    kart.style.setProperty('--kart-renk', vurgu);
-    /* Kart tıklaması → detay modalı; Başlat butonları → doğrudan oynatma.
-       (v2.2) Pasif kart hiçbir yere tıklamaz; sadece durum mesajı gösterir. */
-    if (!pasif) kart.onclick = () => detayAc(etkinlik);
-    else kart.title = pasif.mesaj;
-
-    const thumb = document.createElement('div');
-    thumb.className = 'kart-thumb';
-    const img = document.createElement('img');
-    img.src = etkinlik.gorsel || etkinlik.onizlemeData || etkinlik.onizleme;
-    img.alt = etkinlik.ad + ' önizleme';
-    img.loading = 'lazy';
-    const overlay = document.createElement('div');
-    overlay.className = 'oyna-overlay';
-    const oynaEtiketi = document.createElement('span');
-    oynaEtiketi.textContent = '▶ Başlat';
-    overlay.appendChild(oynaEtiketi);
-    /* (v2.8.9) Kapağa tıklayınca doğrudan oyun açılır — öğrenci önce detay
-       modalını görmek zorunda kalmasın. Detay için kart gövdesi tıklanmaya devam eder. */
-    overlay.style.cursor = 'pointer';
-    overlay.onclick = e => { e.stopPropagation(); oynat(etkinlik); };
-    thumb.append(img, overlay);
-
-    const govde = document.createElement('div');
-    govde.className = 'kart-govde';
-    const ust = document.createElement('div');
-    ust.className = 'kart-ust';
-    const no = document.createElement('span');
-    no.className = 'no';
-    no.textContent = 'ETKİNLİK ' + (sira + 1);
-    const rozet = document.createElement('span');
-    rozet.className = 'rozet';
-    const tumSeviyeler = (etkinlik.kategoriler || []).length >= KATEGORILER.length || etkinlik.herkese === true;
-    rozet.textContent = tumSeviyeler
-      ? 'TÜM SEVİYELER'
-      : (etkinlik.kategoriler || []).map(n => n + ' IPT').join(' • ') || (etkinlik.siniflar || []).map(n => n + '. SINIF').join(' • ');
-    ust.append(no, rozet);
-
-    const h3 = document.createElement('h3');
-    h3.textContent = etkinlik.ad;
-    const p = document.createElement('p');
-    p.textContent = etkinlik.aciklama;
-
-    const alt = document.createElement('div');
-    alt.className = 'kart-alt';
-    const etiketler = document.createElement('div');
-    etiketler.className = 'etiketler';
-    (etkinlik.etiketler || []).forEach(t => {
-      const s = document.createElement('span');
-      s.className = 'etiket';
-      s.textContent = t;
-      etiketler.appendChild(s);
-    });
-    /* (v2.2) Pasif etkinlikte Başlat/Dinle yok; yerine durum rozeti durur */
-    if (pasif) {
-      const durum = document.createElement('span');
-      durum.className = 'pasif-rozet';
-      durum.textContent = pasif.rozet;
-      alt.append(etiketler, durum);
-      /* (v2.6) Açılışı beklenen etkinlikte kart gövdesine heyecanlı canlı geri sayım panosu */
-      if (pasif.acilisMs) govde.append(ust, h3, p, geriSayimYap(pasif.acilisMs), alt);
-      else govde.append(ust, h3, p, alt);
-      kart.append(thumb, govde);
-      return kart;
-    }
-    const btn = document.createElement('button');
-    btn.className = 'oynat-btn';
-    btn.textContent = '▶ Başlat';
-    btn.onclick = e => { e.stopPropagation(); oynat(etkinlik); };
-    /* 🔊 Dinle butonu — 1. sınıf öğrencileri için */
-    const dinleBtn = document.createElement('button');
-    dinleBtn.className = 'dinle-btn';
-    dinleBtn.textContent = '🔊 Dinle';
-    dinleBtn.title = 'Etkinlik açıklamasını sesli oku';
-    dinleBtn.onclick = e => {
-      e.stopPropagation();
-      if (ttsCalisiyor) {
-        ttsDurdur();
-        dinleBtn.textContent = '🔊 Dinle';
-        dinleBtn.classList.remove('calisiyor');
-      } else {
-        var metin = etkinlik.ad + '. ' + (etkinlik.aciklama || '');
-        dinleBtn.textContent = '⏹️ Durdur';
-        dinleBtn.classList.add('calisiyor');
-        ttsOku(metin, function () {
-          dinleBtn.textContent = '🔊 Dinle';
-          dinleBtn.classList.remove('calisiyor');
-        });
-      }
-    };
-    alt.append(etiketler, dinleBtn, btn);
-
-    govde.append(ust, h3, p, alt);
-    kart.append(thumb, govde);
-    return kart;
-  }
-
-  /* ---------- Boş sınıf ---------- */
-  function bosKartYap(kategoriAdi) {
-    const bos = document.createElement('div');
-    bos.className = 'bos-kart';
-    bos.innerHTML =
-      '<div class="buyuk">🧩</div>' +
-      '<p><b>' + kategoriAdi + '</b> seviyesinde yeni etkinlikler hazırlanıyor… 🚀<br>Robi yakında buraya sürpriz etkinlikler getirecek!</p>';
-    return bos;
-  }
-
-  /* (v2) Öğretmen araçları portaldan çıkarıldı — rehber artık kullanılmıyor. */
-  function rehberYap() { return null; }
-
-  /* (v2.9.6) En yeni önce sıralama: bütün gruplar (bütün sınıf + IPT bölümleri)
-     ve arama sonuçlarında en son eklenen etkinlik en üstte görünür.
-     Statik etkinlikler dizideki sırasını korur (elimizle dizildi); özel
-     etkinlikler portal-data.js'te zaten en yeni önce gelir — buradaki
-     _ozelSira katmanı yalnız iki dizinin birleşimini sabitler. */
-  function enYeniOnce(liste) {
-    var statik = [], ozel = [];
-    liste.forEach(function (o) { (o.ozel ? ozel : statik).push(o); });
-    /* Supabase satırlarının gerçek tarihleriyle ikincil sıra baz (timestamp gizli alan) */
-    ozel.sort(function (a, b) {
-      return String(b._tarih || '').localeCompare(String(a._tarih || ''));
-    });
-    return ozel.concat(statik);
-  }
-
-  /* ---------- Bölümler ---------- */
-  function render() {
-    /* Arama modu: sonuçlar zaten aramaUygula tarafından çizildi. */
-    if (aktifFiltre === '__arama') return;
-    seviyeListeCiz();
-    numaralarCiz();
-    const icerik = $('icerik');
-    icerik.innerHTML = '';
-    /* (v2) Öğrenci seviyesi: kapıdan seçilen sınıf dışındaki etkinlikler listelenmez.
-       Seviye seçilmemiş özel etkinlikler (herkese) bütün seviyelere açıktır. */
-    var ogSeviye = window.ogrenciSeviyesi ? window.ogrenciSeviyesi() : null;
-    var ogNo = ogSeviye ? (parseInt(ogSeviye.slice(1), 10) || 0) : 0;
-    var tumEtkinlikler = ETKINLIKLER.concat(OZEL_ETKINLIKLER).filter(function (o) {
-      if (o.ogretmen) return false;
-      if (!ogSeviye) return true;
-      if (o.herkese === true) return true;
-      return ogSeviye.charAt(0) === 's'
-        ? (o.siniflar || []).indexOf(ogNo) >= 0
-        : (o.kategoriler || []).indexOf(ogNo) >= 0;
-    });
-
-    let gorunenEtkinlikSayaci = 0;
-
-    /* Görüntülenecek bölümler: IPT kategorileri (2-7) ya da seçilen sınıf.
-       Öğretmen araçları portaldan çıkarıldı (v2): panel → 👩‍🏫 Tahta Etkinlikleri.
-       (v2) Kod kapısıyla girildiyse YALNIZ öğrencinin sınıf bölümü gösterilir:
-       başka sınıfın boş bölümleri bile listelenmez. */
-    let bolumler;
-    if (ogSeviye) {
-      bolumler = [{ no: ogNo, ad: ogSeviye.charAt(0) === 's' ? ogNo + '. Sınıf' : (KATEGORILER.find(x => x.no === ogNo) || { ad: ogNo + ' IPT' }).ad }];
-    } else if (aktifFiltre === 'tumu') {
-      bolumler = [{ no: 1, ad: '1. Sınıf' }].concat(KATEGORILER.map(k => ({ no: k.no, ad: k.ad })));
-    } else {
-      const n = parseInt(aktifFiltre, 10);
-      const k = KATEGORILER.find(x => x.no === n);
-      bolumler = [{
-        no: n,
-        // Sınıf çipinden seçildiyse başlık “N. Sınıf”, IPT menüsündense kategori adı (N IPT) yazılır
-        ad: n === 1 ? '1. Sınıf' : secimKaynagi === 'sinif' ? n + '. Sınıf' : (k ? k.ad : n + ' IPT')
-      }];
-    }
-
-    bolumler.forEach((bl) => {
-      const etkinlikler = enYeniOnce(tumEtkinlikler.filter(o =>
-            (o.kategoriler || []).includes(bl.no) || (o.siniflar || []).includes(bl.no)
-            /* (v2.7.8) Seviye seçilmeyen özel etkinlikler tüm seviyelere açıktır;
-               bölüm filtresine takılırsa hiç görünmezlerdi. */
-            || o.herkese === true
-          ));
-
-      const bolum = document.createElement('section');
-      bolum.className = 'sinifli';
-
-      const baslik = document.createElement('div');
-      baslik.className = 'sinif-baslik';
-      const seviye = document.createElement('span');
-      seviye.className = 'seviye';
-      seviye.textContent = bl.ad;
-      const renkIdx = Math.max(0, bl.no - 2) % KATEGORI_RENK.length;
-      seviye.style.background = 'linear-gradient(135deg, ' + KATEGORI_RENK[renkIdx] + ', #ef4444)';
-      const h2 = document.createElement('h2');
-      h2.textContent = 'Bilişim Etkinlikleri';
-      const cizgi = document.createElement('span');
-      cizgi.className = 'cizgi';
-      baslik.append(seviye, h2, cizgi);
-
-      const kartlar = document.createElement('div');
-      kartlar.className = 'kartlar';
-
-      if (etkinlikler.length) {
-        etkinlikler.forEach(o => kartlar.appendChild(kartYap(o, gorunenEtkinlikSayaci++)));
-        /* GSAP kart giriş animasyonu */
-        setTimeout(function() { gsapKartGiris(); gsapKartHover(); }, 100);
-      } else {
-        kartlar.appendChild(bosKartYap(bl.ad));
-      }
-
-      bolum.append(baslik, kartlar);
-      icerik.appendChild(bolum);
-    });
-
-    if (icerik.children.length === 0) {
-      const bos = document.createElement('div');
-      bos.className = 'bos-kart';
-      bos.style.minHeight = '220px';
-      bos.innerHTML = '<div class="buyuk">🧩</div><p>Bu seviye için henüz etkinlik yok — Robi yeni etkinlikler hazırlıyor! 🚀</p>';
-      icerik.appendChild(bos);
-    }
-    /* (v2.6) Geri sayımlar ilk saniyeyi beklemeden dolu görünsün */
-    geriSayimlariGuncelle();
-  }
-
-  /* ---------- Oynatma penceresi ---------- */
-  /** Kod veya dosya icerigini gerekliyse tam bir HTML belgesine sarar. */
-  function htmlSarmala(kod) {
-    if (!kod) return '';
-    var k = kod.trim();
-    if (/<!doctype\s+html>/i.test(k) || /<html[\s>]/i.test(k)) return k;
-    return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + k + '</body></html>';
-  }
-  /* Ozel etkinlik icin tam ekran overlou enjekte eden sarmalayici */
-  function htmlSarmalaFS(kod, ad) {
-    var html = htmlSarmala(kod);
-    var overlay = '<style>.fs-overlay{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#1e293b 0%,#334155 50%,#475569 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;color:#fff;text-align:center;padding:24px}.fs-overlay h2{font-size:clamp(22px,5vw,36px);font-weight:800;margin:0}.fs-overlay p{font-size:clamp(14px,2.5vw,18px);opacity:.85;max-width:480px;margin:0}.fs-overlay .fs-btn{margin-top:12px;padding:16px 48px;border:none;border-radius:16px;background:#fff;color:#1e293b;font-size:clamp(18px,3.5vw,26px);font-weight:800;cursor:pointer;box-shadow:0 8px 32px rgba(0,0,0,.35);transition:transform .15s}.fs-overlay .fs-btn:hover{transform:scale(1.05)}.fs-overlay .fs-hint{font-size:13px;opacity:.6;margin-top:4px}</style>' +
-      '<div class="fs-overlay" id="_fsov"><h2>📋 ' + (ad||'Etkinlik') + '</h2><p>Tam ekran modunda açılmak için tıklayın</p><button class="fs-btn">⛶ Tam Ekranı Başlat</button><div class="fs-hint">Tıklayın ya da F tuşuna basın</div></div>' +
-      '<scr'+'ipt>document.addEventListener("DOMContentLoaded",function(){var ov=document.getElementById("_fsov");if(!ov)return;function ac(){if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();else if(document.documentElement.webkitRequestFullscreen)document.documentElement.webkitRequestFullscreen();ov.style.opacity="0";ov.style.transition="opacity .3s";setTimeout(function(){ov.remove()},350)}ov.querySelector(".fs-btn").addEventListener("click",ac);document.addEventListener("keydown",function h(e){if(e.key==="f"||e.key==="F"||e.key===" "){ac();document.removeEventListener("keydown",h)}});document.addEventListener("fullscreenchange",function h(){if(document.fullscreenElement||document.webkitFullscreenElement){ov.remove();document.removeEventListener("fullscreenchange",h)}})})</scr'+'ipt>';
-    /* <body> icine enbastan enjekte et */
-    if (/<body[\s>]/i.test(html)) {
-      html = html.replace(/(<body[^>]*>)/i, '$1' + overlay);
-    } else {
-      html = html + overlay;
-    }
-    return html;
-  }
-  /* ---------- Etkinlik detay modalı ----------
-     Kart tıklaması önce detayı gösterir; "Etkinliği Başlat" oynatır.
-     Detay verisi yoksa (özel etkinlikler) açıklama ile açılır.
-     Başlat'ta kapı kontrolü zorunludur: öğrencinin seviyesi dışındaki,
-     kapalı veya tarihli (süresi gelmemiş/dolmuş) etkinlikler açılamaz. */
-  function detayAc(etkinlik) {
-    $('detayBaslik').textContent = etkinlik.ad;
-    var g = $('detayGorsel');
-    g.src = etkinlik.gorsel || etkinlik.onizlemeData || etkinlik.onizleme || '';
-    g.alt = etkinlik.ad + ' önizleme';
-
-    /* Bilgi pilleri: seviye + süre */
-    var tumSeviyeler = (etkinlik.kategoriler || []).length >= KATEGORILER.length || etkinlik.herkese === true;
-    var seviyeYazi = tumSeviyeler ? '📚 Tüm Seviyeler'
-      : ((etkinlik.kategoriler || []).map(n => n + ' IPT').join(' • ') || (etkinlik.siniflar || []).map(n => n + '. Sınıf').join(' • '));
-    var piller = '<span class="detay-pill">🎓 ' + seviyeYazi + '</span>';
-    if (etkinlik.sure) piller += '<span class="detay-pill">⏱️ ' + etkinlik.sure + '</span>';
-    var siniflar = etkinlik.siniflar || [];
-    if (siniflar.length && (etkinlik.kategoriler || []).length) piller += '<span class="detay-pill">🏫 ' + siniflar.map(n => n + '. Sınıf').join(', ') + '</span>';
-    $('detayBilgiler').innerHTML = piller;
-
-    /* Amaç — yoksa açıklamayla değiştir */
-    var amac = etkinlik.amac || etkinlik.aciklama || 'Bu etkinlik için amaç metni hazırlanıyor.';
-    $('detayAmac').textContent = amac;
-
-    /* Kazanımlar */
-    var kaz = etkinlik.kazanimlar || [];
-    $('detayKazanimKutu').style.display = kaz.length ? '' : 'none';
-    $('detayKazanimlar').innerHTML = kaz.map(k => '<li>' + k + '</li>').join('');
-
-    /* Materyaller */
-    var mat = etkinlik.materyaller || [];
-    $('detayMateryalKutu').style.display = mat.length ? '' : 'none';
-    $('detayMateryaller').innerHTML = mat.map(m => '<li>' + m + '</li>').join('');
-
-    /* Etiketler */
-    var et = etkinlik.etiketler || [];
-    $('detayEtiketler').innerHTML = et.map(t => '<span class="etiket">' + t + '</span>').join('');
-
-    var tamSayfa = $('detayTamSayfa');
-    if (tamSayfa) tamSayfa.href = 'etkinlik.html?id=' + encodeURIComponent(etkinlik.id);
-    $('detayBaslatBtn').onclick = function () { detayKapat(); oynat(etkinlik); };
-    $('detayPencere').classList.add('acik');
-    document.body.style.overflow = 'hidden';
-    var kbtn = $('detayKapatBtn'); if (kbtn) kbtn.focus();
-  }
-  function detayKapat() {
-    $('detayPencere').classList.remove('acik');
-    document.body.style.overflow = '';
-  }
-  $('detayKapatBtn').onclick = detayKapat;
-  $('detayKapatBtn2').onclick = detayKapat;
-  $('detayPencere').addEventListener('click', e => { if (e.target.id === 'detayPencere') detayKapat(); });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && $('detayPencere').classList.contains('acik')) { detayKapat(); return; }
-    if (e.key === 'Escape') kapat();
-  });
-
-  function oynat(etkinlik) {
-    /* (v2.2) İçeriği olmayan özel etkinlik (görünüm kapalıya null verir) asla açılmaz:
-       kart zaten pasif çizilir; derin bağlantıyla gelirse burada engellenir. */
-    if (etkinlik.ozel && !etkinlik.ozelIcerik) {
-      alert(pasifBilgi(etkinlik) ? pasifBilgi(etkinlik).mesaj : '🔒 Bu etkinlik şu an açılamıyor.');
+    var v = kod.value.replace(/\D/g, '');
+    if (v.length !== 4) {
+      hataGoster('Aylık kodunu yaz. Kod 4 hanelidir; gerekirse öğretmeninden güncel kodu iste.');
+      kod.focus();
       return;
     }
-    /* Atama anahtarı: panel etkinlik_atama satırlarını 'ozel:<uuid>' (iki nokta) yazar;
-       portal nesne id'si ise 'ozel_<uuid>' (alt çizgi). Kapı kontrolü DB anahtarıyla yapılır —
-       eşleşme yanlış olsaydı kapalı etkinlik hiçbir zaman engellenemezdi. */
-    var atamaId = (etkinlik.ozel && etkinlik._ozelId) ? ('ozel:' + etkinlik._ozelId) : etkinlik.id;
-    /* Öğretmen araçları giriş/atama kapısına takılmaz: herkese her zaman açıktır. */
-    etkinlikAcikMi(atamaId, !!etkinlik.ogretmen).then(function (sonuc) {
-      if (!sonuc.ok) { alert(sonuc.msg); return; }
-      /* (v2) Seviye kilidi: öğrenci yalnız kendi sınıfının etkinliklerini açar.
-         Kapıdan seçilen seviye dışındaki etkinlikler detaydan bile başlayamaz. */
-      var ogSeviye = window.ogrenciSeviyesi ? window.ogrenciSeviyesi() : null;
-      if (ogSeviye && !etkinlik.ogretmen) {
-        var ogNo = parseInt(ogSeviye.slice(1), 10) || 0;
-        var izinli = ogSeviye.charAt(0) === 's'
-          ? (etkinlik.siniflar || []).indexOf(ogNo) >= 0 || etkinlik.herkese === true
-          : (etkinlik.kategoriler || []).indexOf(ogNo) >= 0 || etkinlik.herkese === true;
-        if (!izinli) { alert('🔒 Bu etkinlik senin sınıfına ait değil. Öğretmenin senin sınıfın için hazırladığı etkinlikleri dene.'); return; }
-      }
-      $('etkinlikAdi').textContent = etkinlik.ad;
-      aktifEtkinlikId = etkinlik.id;
-      pencereTTSMetin = etkinlik.ad + '. ' + (etkinlik.aciklama || '');
-      if (pencereTTSBtn) { pencereTTSBtn.textContent = '🔊 Dinle'; pencereTTSBtn.classList.remove('calisiyor'); }
-      const cerceve = $('etkinlikCerceve');
-      if (etkinlik.ozel && (etkinlik.ozelTip === 'kod' || etkinlik.ozelTip === 'dosya') && etkinlik.ozelIcerik) {
-        /* Kod/dosya etkinlikleri: srcdoc ile tam HTML olarak ac (url null) */
-        /* (v2.8.8) Yeni sekme: blob yerine KALICI oynat sayfası — Classroom/LanSchool/
-           ders planı gibi yerlere yapıştırılan link her cihazda açılır. */
-        $('yeniSekme').href = 'oynat.html?id=' + encodeURIComponent(etkinlik._ozelId || etkinlik.id.replace(/^ozel_/, ''));
-        $('yeniSekme').target = '_blank';
-        cerceve.removeAttribute('src');
-        cerceve.srcdoc = htmlSarmala(etkinlik.ozelIcerik);
-      } else if (etkinlik.ozel && etkinlik.ozelTip === 'drive' && etkinlik.ozelIcerik) {
-        /* Drive baglantisi: yeni sekmede ac */
-        window.open(etkinlik.ozelIcerik, '_blank');
-        return;
-      } else {
-        /* Dahili etkinlikler: src ile ac (yeni sekme icin ?fs=1 ekle) */
-        $('yeniSekme').href = etkinlik.url + (etkinlik.url.includes('?') ? '&' : '?') + 'fs=1';
-        cerceve.src = etkinlik.url;
-      }
-      $('pencere').classList.add('acik');
-      document.body.style.overflow = 'hidden';
-      confettiHosGeldin();
-      /* GSAP pencere açılış animasyonu */
-      if (gsapReady) {
-        gsap.fromTo($('pencere'), 
-          { opacity: 0, scale: 0.8 }, 
-          { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.7)' }
-        );
-      }
-    });
-  }
-  function kapat() {
-    $('pencere').classList.remove('acik');
-    $('etkinlikCerceve').src = 'about:blank';
-    $('etkinlikCerceve').srcdoc = '';
-    $('yeniSekme').href = '#';
-    aktifEtkinlikId = '';
-    document.body.style.overflow = '';
-    ttsDurdur();
-    if (pencereTTSBtn) { pencereTTSBtn.textContent = '🔊 Dinle'; pencereTTSBtn.classList.remove('calisiyor'); }
-  }
-  $('pencereKapat').onclick = kapat;
 
-  /* 🔗 Kopyala: etkinliğin KALICI adresini verir (blob değil) — ders planına, Classroom,
-     LanSchool, e-posta veya Word belgesine yapıştırılabilir.
-     (v2.8.8) Özel kod/dosya etkinlikleri artık oynat.html?uuid verir: gerçek dosya linki,
-     her yerde açılır. Statik ve drive etkinlikleri portal derin bağlantısını korur. */
-  var aktifEtkinlikId = '';
-  function eskiKopyala(metin) {
-    var ta = document.createElement('textarea');
-    ta.value = metin; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); } catch (e) {}
-    ta.remove();
-  }
-  $('pencereKopyala').onclick = function () {
-    var btn = this;
-    if (!aktifEtkinlikId) return;
-    var aktifOzel = (OZEL_ETKINLIKLER || []).filter(function (o) { return o.id === aktifEtkinlikId; })[0];
-    var adres = aktifOzel && (aktifOzel.ozelTip === 'kod' || aktifOzel.ozelTip === 'dosya')
-      ? new URL('oynat.html?id=' + encodeURIComponent(aktifOzel._ozelId || aktifEtkinlikId.replace(/^ozel_/, '')), location.href).href
-      : new URL('index.html#etkinlik=' + encodeURIComponent(aktifEtkinlikId), location.href).href;
-    var yaz = function () {
-      btn.textContent = '✓ Kopyalandı';
-      btn.classList.add('basarili');
-      setTimeout(function () { btn.textContent = '🔗 Kopyala'; btn.classList.remove('basarili'); }, 2000);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(adres).then(yaz).catch(function () { eskiKopyala(adres); yaz(); });
-    } else { eskiKopyala(adres); yaz(); }
-  };
-  $('pencere').addEventListener('click', e => { if (e.target.id === 'pencere') kapat(); });
-  /* Esc: detay açıksa önce detayı, değilse oynatma penceresini kapatır
-     (detay modalındaki handler zaten kendi penceresini yönetir) */
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('detayPencere').classList.contains('acik')) kapat(); });
+    var ipt = document.querySelector('input[name="ipt"]:checked');
+    var seviyeKod = ipt ? 'i' + ipt.value : 's' + seciliSinif.value;
 
-  /* Pencere TTS butonu */
-  var pencereTTSBtn = $('pencereTTS');
-  var pencereTTSMetin = '';
-  if (pencereTTSBtn) {
-    pencereTTSBtn.onclick = function () {
-      if (ttsCalisiyor) {
-        ttsDurdur();
-        pencereTTSBtn.textContent = '🔊 Dinle';
-        pencereTTSBtn.classList.remove('calisiyor');
-      } else if (pencereTTSMetin) {
-        pencereTTSBtn.textContent = '⏹️ Durdur';
-        pencereTTSBtn.classList.add('calisiyor');
-        ttsOku(pencereTTSMetin, function () {
-          pencereTTSBtn.textContent = '🔊 Dinle';
-          pencereTTSBtn.classList.remove('calisiyor');
-        });
-      }
-    };
-  }
-
-  /* ---------- Başlangıç ---------- */
-  const ROBI_DATA = window.__ROBI_DATA__ || '';
-  $('robiMaskot').src = ROBI_DATA;
-  $('robiLogo').src = ROBI_DATA;
-  var _fRobi = $('footerRobi'); if (_fRobi) _fRobi.src = ROBI_DATA;
-  /* ---------- Kalıcı bağlantı açılışı (#etkinlik=<id>) ----------
-     Öğretmenler "🔗 Kopyala" ile aldıkları adresi ders planına ekler; adres
-     açıldığında etkinlik doğrudan oynatma penceresinde başlar. Bağlantı kalıcıdır:
-     blob: gibi oturumluk değil, her cihazda ve her açılışta çalışır. */
-  function derseHazirAcilis() {
-    var m = (location.hash || '').match(/^#etkinlik=(.+)$/);
-    if (!m) return;
-    var aranan = decodeURIComponent(m[1]);
-    var hepsi = ETKINLIKLER.concat(OZEL_ETKINLIKLER);
-    for (var i = 0; i < hepsi.length; i++) {
-      if (hepsi[i].id === aranan) { oynat(hepsi[i]); return; }
+    if (!dqKodDogrula(seviyeKod, v)) {
+      hataGoster('Kod hatalı. Önizleme kodunu kontrol et: 1. sınıf 1111 · 5. sınıf 1555.');
+      kod.value = '';
+      kodCiz();
+      kod.focus();
+      return;
     }
-  }
-  /* (v2) Sınıf değiştirilip yeni kodla girilince listeyi ve filtreleri yeniden çiz:
-     eski sınıf filtresi ve eski arama, yeni seviyeye uymayabilir. */
-  document.addEventListener('kapi-acildi', function (olay) {
-    try {
-      if (aktifFiltre !== 'tumu' && aktifFiltre !== '__arama') {
-        var sv = olay && olay.detail ? olay.detail.seviye : null;
-        if (sv && aktifFiltre !== sv.slice(1)) { aktifFiltre = 'tumu'; secimKaynagi = 'menu'; }
-      }
-    } catch (e) {}
-    if (aramaGirdi.value) {
-      aramaGirdi.value = '';
-      aramaTemizleBtn.hidden = true;
-      aramaSonucKutu.hidden = true;
-      aramaOneriKutu.hidden = true;
-    }
-    render();
+
+    hataGoster('');
+    dqGirisYaz(seviyeKod);
+    dqBildir('Kod doğru. Etkinlik havuzu açılıyor…');
+    devam.disabled = true;
+    setTimeout(function () {
+      window.location.href = 'portal.html?seviye=' + encodeURIComponent(seviyeKod);
+    }, 650);
   });
 
-  window.addEventListener('hashchange', derseHazirAcilis);
-  ozelEtkinlikleriYukle().then(function () { render(); derseHazirAcilis(); }).catch(function () { render(); derseHazirAcilis(); });
-})();
-</script>
-<script>
-/* ===== KVKK DOSTU ERİŞİM MİMARİSİ v2 =====
-   Öğrenci hesabı YOK · Sınıf + aylık kod kapısı ·
-   Yayın zamanı sunucuda zorlanır · Hiçbir öğrenci verisi saklanmaz. */
-(function () {
-  'use strict';
-  /* bt_supabase_url hiç yazılmamışsa (null) canlı adres; '' yazılmışsa yerel demo modu */
-  var LS_URL = localStorage.getItem('bt_supabase_url');
-  var CONFIG = {
-    url: LS_URL === null ? 'https://zvqwhesibqntcnpqoytm.supabase.co' : LS_URL,
-    anon: localStorage.getItem('bt_supabase_anon') || 'sb_publishable_hU6il_Kq9_E_57WqaOT8BA_iLtDPpuM'
-  };
-  var KAPI_KEY = 'bt_kapi';
-  var GECELIK_SAAT = 6 * 3600 * 1000; // kapı 6 saat açık kalır, sonra tekrar kod ister
-
-  function kapiOku() {
-    try {
-      var k = JSON.parse(localStorage.getItem(KAPI_KEY) || 'null');
-      if (k && k.saat && (Date.now() - k.saat) < GECELIK_SAAT) return k;
-    } catch (e) {}
-    return null;
-  }
-  function kapiYaz(seviye) {
-    try { localStorage.setItem(KAPI_KEY, JSON.stringify({ seviye: seviye, saat: Date.now() })); } catch (e) {}
-  }
-  window.kapiSilGlobal = function () { try { localStorage.removeItem(KAPI_KEY); } catch (e) {} };
-
-  function sbRpc(fn, args) {
-    return fetch(CONFIG.url + '/rest/v1/rpc/' + fn, {
-      method: 'POST',
-      headers: { apikey: CONFIG.anon, Authorization: 'Bearer ' + CONFIG.anon, 'Content-Type': 'application/json' },
-      body: JSON.stringify(args)
-    }).then(function (r) { return r.text().then(function (tx) { return { durum: r.status, metin: tx }; }); }).then(function (x) {
-      var j = null;
-      try { j = JSON.parse(x.metin); } catch (e) {}
-      if (x.durum >= 400 || (j && j.message && j.code)) {
-        var hata = new Error(String((j && (j.message || j.error_description)) || ('Hata: ' + x.durum)).replace(/"/g, ''));
-        hata.durum = x.durum;
-        throw hata;
-      }
-      return j !== null ? j : String(x.metin).replace(/"/g, '');
-    });
-  }
-
-  /* Supabase yoksa (yerel demo): kapı yerelde doğrulanır — 13 seviyenin hepsi. */
-  var BT_DEMO_KODLARI = {};
-  (function () {
-    for (var i = 1; i <= 7; i++) BT_DEMO_KODLARI['s' + i] = String(1000 + i * 111);
-    for (var j = 2; j <= 7; j++) BT_DEMO_KODLARI['i' + j] = String(2000 + j * 111);
-  })();
-
-  function kodDogrula(seviye, kod) {
-    if (!CONFIG.url) {
-      return Promise.resolve(BT_DEMO_KODLARI[seviye] === String(kod).trim() ? seviye : null);
-    }
-    /* kod_dogrula süresi dolan kodda da seviye adını döndürür; burada
-       yanıt süreyi doğrulamaz. Sunucuda ayrıca kod_sure_bilgisi RPC'si
-       (güvenlik-v2) süreyi kontrol eder: dolmuş kod kapıyı açmaz. */
-    return sbRpc('kod_dogrula', { p_seviye: seviye, p_kod: String(kod).trim() }).then(function (sonuc) {
-      if (String(sonuc) !== String(seviye)) return null;
-      return sbRpc('kod_sure_bilgisi', { p_seviye: seviye }).then(function (bilgi) {
-        return (bilgi && bilgi.gecerli === false) ? null : seviye;
-      }).catch(function () { return seviye; });
-    });
-  }
-
-  /* (v2.4) İki aşamalı kapı: 1) Seviye kartını seç (1-7. Sınıf + 2-7 IPT),
-     2) 4 haneli aylık kodu gir. Panel aylık kodları bu 13 seviyenin
-     hepsi için üretilir; kapı da BT_SEVIYELER listesinden aynı seviyeleri sunar. */
-  var KAPI_HTML =
-    '<div class="kapi-kart">' +
-    '  <div class="kapi-robi" aria-hidden="true">🤖</div>' +
-    '  <span class="kapi-badge"><span class="badge-nokta" aria-hidden="true"></span>KEŞFET • DÜŞÜN • DENEYİMLE • ÖĞREN</span>' +
-    '  <h1>Bilfen DigiQuest</h1>' +
-    '  <p class="kapi-alt">Bilişim Teknolojileri Etkileşimli Öğrenme Platformu · Etkinliklere girmek için önce <b>sınıfını</b> seç, sonra öğretmeninin verdiği <b>aylık kodu</b> gir.</p>' +
-    '  <div class="kapi-form">' +
-    '    <div class="kapi-adim" id="kapiAdim1">' +
-    '      <div class="kapi-adim-baslik"><span class="kapi-adim-no">1</span> Sınıfını seç</div>' +
-    '      <div class="kapi-sev-izgara" id="kapiSeviyeIzgara" role="listbox" aria-label="Sınıf veya IPT kategorisi seç"></div>' +
-    '    </div>' +
-    '    <div class="kapi-adim" id="kapiAdim2" hidden>' +
-    '      <div class="kapi-adim-baslik"><span class="kapi-adim-no">2</span> Aylık kodu gir</div>' +
-    '      <div class="kapi-secili-satir">' +
-    '        <button type="button" class="kapi-geri" id="kapiGeri" title="Sınıf seçimine dön">←</button>' +
-    '        <span class="kapi-secili-ikon" aria-hidden="true">🎓</span>' +
-    '        <span class="kapi-secili-ad" id="kapiSeciliAd">—</span>' +
-    '        <span class="kapi-secili-rozet" id="kapiSeciliRozet">Sınıf</span>' +
-    '      </div>' +
-    '      <input id="kapiGizliKod" type="text" inputmode="numeric" maxlength="4" tabindex="-1" aria-label="Aylık kod" class="kapi-gizli">' +
-    '      <div class="kapi-kod-kutu" id="kapiKodKutu"></div>' +
-    '      <button class="btn btn-birincil kapi-btn" id="kapiGir">🚪 Etkinliklere Gir</button>' +
-    '    </div>' +
-    '    <div class="kapi-hata" id="kapiHata" role="alert" hidden></div>' +
-    '  </div>' +
-    '  <p class="kapi-not">🔒 Ad, e-posta veya şifre istemiyoruz. Kod her ay değişir.</p>' +
-    '  <a class="btn btn-ogretmen kapi-ogretmen" href="panel.html">👩‍🏫 Öğretmen misin? Buradan giriş yap →</a>' +
-    '</div>';
-
-  function kapigoster() {
-    document.body.classList.add('kapi-modu');
-    var overlay = document.createElement('div');
-    overlay.id = 'kapi';
-    overlay.className = 'kapi';
-    overlay.innerHTML = KAPI_HTML;
-    document.body.appendChild(overlay);
-
-    var izgara = overlay.querySelector('#kapiSeviyeIzgara'),
-        adim1 = overlay.querySelector('#kapiAdim1'),
-        adim2 = overlay.querySelector('#kapiAdim2'),
-        seciliAd = overlay.querySelector('#kapiSeciliAd'),
-        seciliRozet = overlay.querySelector('#kapiSeciliRozet'),
-        seciliIkon = overlay.querySelector('.kapi-secili-ikon'),
-        geriBtn = overlay.querySelector('#kapiGeri'),
-        kutu = overlay.querySelector('#kapiKodKutu'),
-        gizli = overlay.querySelector('#kapiGizliKod'),
-        btn = overlay.querySelector('#kapiGir'),
-        hata = overlay.querySelector('#kapiHata');
-
-    var seviyeler = (typeof BT_SEVIYELER !== 'undefined' && BT_SEVIYELER && BT_SEVIYELER.length)
-      ? BT_SEVIYELER
-      : (function () { var l = [], n; for (n = 1; n <= 7; n++) l.push({ kod: 's' + n, no: n, ad: n + '. Sınıf', tur: 'sinif', renk: '#2563eb' }); for (n = 2; n <= 7; n++) l.push({ kod: 'i' + n, no: n, ad: n + ' IPT', tur: 'ipt', renk: '#f59e0b' }); return l; })();
-
-    var seciliSeviye = null;
-    var kutular = [];
-
-    function hataGoster(m) { hata.textContent = m; hata.hidden = !m; }
-
-    /* 1. adım: seviye ızgarasını çiz — sınıf çipleri + IPT kategorileri */
-    function izgaraCiz() {
-      var i, sv, el;
-      var sinifBaslik = document.createElement('div');
-      sinifBaslik.className = 'kapi-grup-baslik';
-      sinifBaslik.textContent = 'Sınıfın';
-      izgara.appendChild(sinifBaslik);
-      var sinifGrup = document.createElement('div');
-      sinifGrup.className = 'kapi-sev-grup kapi-sinif-grup';
-      izgara.appendChild(sinifGrup);
-      var iptBaslik = document.createElement('div');
-      iptBaslik.className = 'kapi-grup-baslik';
-      iptBaslik.textContent = 'IPT Kategorisi';
-      izgara.appendChild(iptBaslik);
-      var iptGrup = document.createElement('div');
-      iptGrup.className = 'kapi-sev-grup';
-      izgara.appendChild(iptGrup);
-      for (i = 0; i < seviyeler.length; i++) {
-        sv = seviyeler[i];
-        el = document.createElement('button');
-        el.type = 'button';
-        el.className = 'kapi-sev' + (sv.tur === 'sinif' ? ' kapi-sev-sinif' : ' kapi-sev-ipt');
-        el.setAttribute('role', 'option');
-        el.setAttribute('aria-selected', 'false');
-        el.setAttribute('data-kod', sv.kod);
-        if (sv.tur === 'sinif') {
-          el.innerHTML = '<span class="kapi-sev-no">' + sv.no + '</span><span class="kapi-sev-ad">Sınıf</span>';
-          el.style.setProperty('--sev-renk', sv.renk || '#2563eb');
-          sinifGrup.appendChild(el);
-        } else {
-          el.innerHTML = '<span class="kapi-sev-rozet">IPT</span><span class="kapi-sev-ad">' + sv.no + '</span>';
-          el.style.setProperty('--sev-renk', sv.renk || '#f59e0b');
-          iptGrup.appendChild(el);
-        }
-      }
-    }
-
-    /* 2. adım: 4 haneli kod kutularını çiz; gerçek input gizli kalır */
-    function kutuCiz() {
-      var i, k;
-      kutu.innerHTML = '';
-      kutular = [];
-      for (i = 0; i < 4; i++) {
-        k = document.createElement('div');
-        k.className = 'kapi-kutu';
-        k.setAttribute('data-indeks', String(i));
-        kutu.appendChild(k);
-        kutular.push(k);
-      }
-      kodYansit();
-    }
-
-    function kodYansit() {
-      var v = gizli.value, i;
-      for (i = 0; i < 4; i++) {
-        kutular[i].textContent = v.charAt(i) || '';
-        kutular[i].className = 'kapi-kutu' + (v.charAt(i) ? ' dolu' : '') + (i === v.length && document.activeElement === gizli ? ' aktif' : '');
-      }
-      btn.disabled = !/^\d{4}$/.test(v);
-    }
-
-    function adimGec(adim) {
-      adim1.hidden = adim !== 1;
-      adim2.hidden = adim !== 2;
-      hataGoster('');
-      if (adim === 2) {
-        /* Beklemeden odakla: kart tıklandıktan sonra hızlıca basılan rakam
-           kaçmasın (setTimeout yarışı ilk haneyi yutabiliyordu). */
-        try { gizli.focus({ preventScroll: true }); } catch (e) { gizli.focus(); }
-      }
-    }
-
-    izgaraCiz();
-    kutuCiz();
-
-    izgara.addEventListener('click', function (e) {
-      var b = e.target.closest('.kapi-sev');
-      if (!b) return;
-      var kod0 = b.getAttribute('data-kod');
-      var i, sv = null;
-      for (i = 0; i < seviyeler.length; i++) { if (seviyeler[i].kod === kod0) { sv = seviyeler[i]; break; } }
-      if (!sv) return;
-      seciliSeviye = sv;
-      seciliAd.textContent = sv.ad;
-      seciliRozet.textContent = sv.tur === 'sinif' ? 'Sınıf' : 'Kategori';
-      seciliRozet.style.background = sv.renk || '#2563eb';
-      seciliIkon.textContent = sv.tur === 'sinif' ? '🎓' : '🧩';
-      gizli.value = '';
-      kodYansit();
-      adimGec(2);
-    });
-
-    geriBtn.addEventListener('click', function () { seciliSeviye = null; adimGec(1); });
-
-    gizli.addEventListener('input', function () {
-      gizli.value = gizli.value.replace(/\D/g, '').slice(0, 4);
-      kodYansit();
-      hataGoster('');
-      if (/^\d{4}$/.test(gizli.value)) btn.focus();
-    });
-    gizli.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); if (/^\d{4}$/.test(gizli.value)) btn.click(); return; }
-      if (e.key === 'Escape') { geriBtn.click(); return; }
-      /* Kod 4 haneyi dolduktan sonra basılan yeni rakam kodu baştan başlatır */
-      if (/^\d$/.test(e.key) && gizli.value.length >= 4) {
-        e.preventDefault(); gizli.value = e.key; kodYansit(); hataGoster('');
-      }
-    });
-    kutu.addEventListener('click', function () { gizli.focus(); });
-
-    /* (v2.4) Erken tuşları yakala: adım 2 açıkken rakam/Enter/Escape hangi
-       öğeye giderse gitsin kod alanına yönlendirilir — çocuk kartı tıklayıp
-       hemen yazmaya başlasa bile ilk haneyi asla kaçırmaz. */
-    overlay.addEventListener('keydown', function (e) {
-      if (adim2.hidden) return;
-      var t = e.target;
-      if (t === gizli) return; /* kendi dinleyicisi hallediyor */
-      if (t === geriBtn) { if (e.key === 'Escape') geriBtn.click(); return; }
-      if (/^\d$/.test(e.key)) {
-        e.preventDefault();
-        gizli.focus();
-        gizli.value = /^\d{4}$/.test(gizli.value) ? e.key : (gizli.value + e.key).slice(0, 4);
-        kodYansit();
-        hataGoster('');
-        if (/^\d{4}$/.test(gizli.value)) btn.focus();
-      } else if (e.key === 'Backspace') {
-        e.preventDefault();
-        gizli.focus();
-        gizli.value = gizli.value.slice(0, -1);
-        kodYansit();
-      } else if (e.key === 'Enter' && /^\d{4}$/.test(gizli.value)) {
-        e.preventDefault();
-        btn.click();
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        geriBtn.click();
-      }
-    }, true);
-
-    btn.onclick = function () {
-      var sv = seciliSeviye, kd = (gizli.value || '').trim();
-      if (!sv) { hataGoster('Lütfen önce sınıfını seç.'); adimGec(1); return; }
-      if (!/^\d{4}$/.test(kd)) { hataGoster('Kod 4 haneli olmalı.'); return; }
-      btn.disabled = true; btn.textContent = '⏳ Kontrol ediliyor…';
-      kodDogrula(sv.kod, kd).then(function (sonuc) {
-        if (String(sonuc) === sv.kod) {
-          kapiYaz(sv.kod);
-          portalAc(sv.kod);
-        } else {
-          hataGoster('❌ Kod hatalı veya süresi dolmuş. Öğretmenine danı.');
-          gizli.value = '';
-          kodYansit();
-          btn.textContent = '🚪 Etkinliklere Gir';
-          try { gizli.focus({ preventScroll: true }); } catch (e) { gizli.focus(); }
-        }
-      }).catch(function (e) {
-        var hazirDegil = e && (e.durum === 404 || e.durum === 403);
-        hataGoster(hazirDegil
-          ? '🔧 Sistem hazırlanıyor — aylık kod servisi henüz açık değil. Öğretmeninize haber verin.'
-          : 'Bağlantı hatası — tekrar dene.');
-        btn.disabled = false; btn.textContent = '🚪 Etkinliklere Gir';
-      });
-    };
-  }
-
-  function portalAc(seviye) {
-    document.body.classList.remove('kapi-modu');
-    var mevcut = document.getElementById('kapi'); if (mevcut) mevcut.remove();
-    document.dispatchEvent(new CustomEvent('kapi-acildi', { detail: { seviye: seviye } }));
-  }
-
-  /* ---- Yayın zamanı kontrolü (sunucu verisiyle) ---- */
-  function durumKontrol(a) {
-    if (!a || !a.aktif) return { ok: false, msg: '🔒 Bu etkinlik şu an kapalı. Öğretmenin açması gerek.' };
-    var now = Date.now();
-    if (a.acilis && now < new Date(a.acilis).getTime()) {
-      var t;
-      try { t = new Date(a.acilis).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); } catch (e) { t = a.acilis; }
-      return { ok: false, msg: '📅 Bu etkinlik ' + t + ' tarihinde açılacak — o gün tekrar gel!' };
-    }
-    if (a.kapanis && now > new Date(a.kapanis).getTime()) return { ok: false, msg: '⏰ Bu etkinliğin süresi doldu.' };
-    return { ok: true };
-  }
-
-  window.etkinlikAcikMi = function (etkinlikId, herkeseAcik) {  // herkeseAcik: öğretmen araçları kapıya takılmaz
-    return Promise.resolve().then(function () {
-      if (!kapiOku()) return { ok: false, msg: '🔒 Önce aylık kodu girmelisin.' };
-      if (!CONFIG.url) return { ok: true };
-      return fetch(CONFIG.url + '/rest/v1/etkinlik_atama?oyun_id=eq.' + encodeURIComponent(etkinlikId) + '&select=*', {
-        headers: { apikey: CONFIG.anon, Authorization: 'Bearer ' + CONFIG.anon }
-      }).then(function (r) { return r.json(); }).then(function (rows) {
-        if (!rows || !rows.length) return { ok: true };
-        return durumKontrol(rows[0]);
-      }).catch(function () { return { ok: true }; });
-    });
-  };
-
-  /* (v2) Öğrenci seviyesi yardımcıları — portal listesi ve başlatma kontrolü kullanır */
-  window.ogrenciSeviyesi = function () {
-    var k = kapiOku();
-    return k && k.seviye ? k.seviye : null;   // 's1'..'s7' | 'i2'..'i7' | null (kapı kapalı)
-  };
-
-  var kapi = kapiOku();
-  if (!kapi) kapigoster();
-  else portalAc(kapi.seviye);
+  /* Yardım penceresi */
+  var dialog = document.getElementById('yardim');
+  document.getElementById('yardimAc').addEventListener('click', function () {
+    if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+  });
+  document.getElementById('yardimKapat').addEventListener('click', function () { dialog.close(); });
+  dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
 })();
 </script>
 </body>

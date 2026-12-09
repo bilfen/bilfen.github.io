@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="tr" data-tema="acik">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef5ff">
+<title>Bilfen DigiQuest — Etkinlikler</title>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/web/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/web/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/tasarim.css">
+</head>
+<body>
+<a class="atla" href="#icerik">İçeriğe atla</a>
+
+<div class="sahne">
+  <header class="ust">
+    <div class="ust-sol">
+      <a class="geri-link" href="index.html">← Kapıya dön</a>
+      <a class="geri-link" href="panel.html">👩‍🏫 Öğretmen paneli</a>
+    </div>
+    <div class="ust-sag">
+      <span class="marka">
+        <img src="assets/web/bilfen-logo.webp" width="121" height="30" alt="Bilfen Eğitim Kurumları">
+      </span>
+      <button type="button" class="tema-btn" id="temaBtn" aria-pressed="false" title="Koyu temaya geç">☾</button>
+    </div>
+  </header>
+
+  <main class="sayfa" id="icerik">
+    <div class="sayfa-bas">
+      <h1>Etkinlik <span>havuzu</span></h1>
+      <p id="karsilama">Sınıfını seç, sana uygun etkinlikleri gör. Etkinlikler tarayıcıda açılır; kurulum gerekmez.</p>
+    </div>
+
+    <section class="kart renkli" aria-label="Filtreler">
+      <div class="kart-ust">
+        <h2>Sınıf ve IPT seçimi</h2>
+        <span class="not" id="sonucNot">10 etkinlik</span>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="Sınıf">
+          <button type="button" class="cip secili" data-sinif="tumu">Tümü</button>
+          <button type="button" class="cip" data-sinif="1">1</button>
+          <button type="button" class="cip" data-sinif="2">2</button>
+          <button type="button" class="cip" data-sinif="3">3</button>
+          <button type="button" class="cip" data-sinif="4">4</button>
+          <button type="button" class="cip" data-sinif="5">5</button>
+          <button type="button" class="cip" data-sinif="6">6</button>
+          <button type="button" class="cip" data-sinif="7">7</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">
+        <span class="etiket" style="margin:0;flex:none">IPT</span>
+        <label class="ipt-haft" style="--ipt-renk:#f59e0b"><input type="radio" name="ipt" value="tumu" checked><span class="ipt-kod">IPT</span><span class="ipt-no">Tümü</span></label>
+        <label class="ipt-haft" style="--ipt-renk:#f59e0b"><input type="radio" name="ipt" value="2"><span class="ipt-kod">IPT</span><span class="ipt-no">2</span></label>
+        <label class="ipt-haft" style="--ipt-renk:#22c55e"><input type="radio" name="ipt" value="3"><span class="ipt-kod">IPT</span><span class="ipt-no">3</span></label>
+        <label class="ipt-haft" style="--ipt-renk:#38bdf8"><input type="radio" name="ipt" value="4"><span class="ipt-kod">IPT</span><span class="ipt-no">4</span></label>
+        <label class="ipt-haft" style="--ipt-renk:#a78bfa"><input type="radio" name="ipt" value="5"><span class="ipt-kod">IPT</span><span class="ipt-no">5</span></label>
+        <label class="ipt-haft" style="--ipt-renk:#f472b6"><input type="radio" name="ipt" value="6"><span class="ipt-kod">IPT</span><span class="ipt-no">6</span></label>
+        <label class="ipt-haft" style="--ipt-renk:#facc15"><input type="radio" name="ipt" value="7"><span class="ipt-kod">IPT</span><span class="ipt-no">7</span></label>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px">
+        <div class="arama">
+          <input class="girdi" id="arama" type="search" placeholder="Etkinlik ara: kodlama, robotik, yapay zekâ…" aria-label="Etkinlik ara">
+        </div>
+        <button type="button" class="btn ikincil kucuk" id="temizleBtn">Filtreleri temizle</button>
+      </div>
+    </section>
+
+    <section aria-label="Etkinlik listesi" style="margin-top:18px">
+      <div class="etkinlik-izgara" id="liste"></div>
+      <div class="bos-durum" id="bos" hidden>
+        <span class="buyuk">🔍</span>
+        Bu seçimde etkinlik yok. Sınıfı ya da IPT kategorisini değiştir.
+      </div>
+    </section>
+
+    <div class="sayfa-alt">
+      <span>Demo önizleme · veriler yalnızca bu tarayıcıda tutulur.</span>
+      <span><a href="kilavuz.html">Kullanım kılavuzu</a> · <a href="etkinlik-gonder.html">Etkinlik gönder</a></span>
+    </div>
+  </main>
+</div>
+
+<dialog id="detay" aria-labelledby="detayBaslik">
+  <div class="dialog-ic">
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
+      <span id="detayEmoji" style="font-size:2rem;line-height:1"></span>
+      <div>
+        <h2 id="detayBaslik">Etkinlik</h2>
+        <p id="detayAlt" style="margin:0"></p>
+      </div>
+    </div>
+    <p id="detayAciklama"></p>
+    <div id="detayEtiketler" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+      <button type="button" class="btn" id="detayBaslat">▶ Etkinliği başlat</button>
+      <button type="button" class="btn ikincil" id="detayKapat">Kapat</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
+<script src="assets/tasarim.js"></script>
+<script>
+(function () {
+  'use strict';
+  var giris = dqGiris();
+  var sinif = 'tumu';
+  var ipt = 'tumu';
+  var arama = '';
+  var seciliEtkinlik = null;
+
+  /* Kapıdan gelen öğrenci: kendi sınıfı seçili, diğerleri kapalı */
+  if (giris) {
+    var sv = DQ_seviye(giris.seviye);
+    if (sv) {
+      sinif = String(sv.no);
+      if (sv.tur === 'ipt') ipt = String(sv.no);
+      document.getElementById('karsilama').textContent =
+        sv.kisa + ' için hazırlanan etkinlikler aşağıda. İyi eğlenceler!';
+    }
+  }
+
+  function ciz() {
+    var liste = dqEtkinlikler().filter(function (e) {
+      if (sinif !== 'tumu' && e.siniflar.indexOf(Number(sinif)) === -1) return false;
+      if (ipt !== 'tumu' && e.iptler.indexOf(Number(ipt)) === -1) return false;
+      if (arama) {
+        var m = (e.ad + ' ' + e.aciklama + ' ' + e.tur).toLocaleLowerCase('tr');
+        if (m.indexOf(arama.toLocaleLowerCase('tr')) === -1) return false;
+      }
+      return true;
+    });
+
+    var kutu = document.getElementById('liste');
+    kutu.innerHTML = '';
+    liste.forEach(function (e) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'etkinlik-kart';
+      b.innerHTML =
+        '<span class="etkinlik-kapak" style="--k1:' + e.k1 + ';--k2:' + e.k2 + '">' +
+          '<span class="emoji" aria-hidden="true">' + e.emoji + '</span>' +
+          '<span class="rozet seviye">' + (e.siniflar.length === 7 ? '1–7' : e.siniflar[0] + '–' + e.siniflar[e.siniflar.length - 1]) + '. sınıf</span>' +
+        '</span>' +
+        '<span class="etkinlik-govde">' +
+          '<h3>' + dqKacis(e.ad) + '</h3>' +
+          '<p>' + dqKacis(e.aciklama) + '</p>' +
+          '<span class="etkinlik-alt"><span class="rozet">' + dqKacis(e.tur) + '</span><span class="rozet ipt">' + dqKacis(e.sure) + '</span></span>' +
+        '</span>';
+      b.addEventListener('click', function () { detayAc(e); });
+      kutu.appendChild(b);
+    });
+
+    document.getElementById('bos').hidden = liste.length > 0;
+    document.getElementById('sonucNot').textContent = liste.length + ' etkinlik';
+  }
+
+  function detayAc(e) {
+    seciliEtkinlik = e;
+    document.getElementById('detayEmoji').textContent = e.emoji;
+    document.getElementById('detayBaslik').textContent = e.ad;
+    document.getElementById('detayAlt').textContent = e.tur + ' · ' + e.sure;
+    document.getElementById('detayAciklama').textContent = e.aciklama;
+    var et = document.getElementById('detayEtiketler');
+    et.innerHTML = '';
+    e.siniflar.forEach(function (n) {
+      var s = document.createElement('span');
+      s.className = 'rozet'; s.textContent = n + '. sınıf'; et.appendChild(s);
+    });
+    e.iptler.forEach(function (n) {
+      var s = document.createElement('span');
+      s.className = 'rozet ipt'; s.textContent = n + ' IPT'; et.appendChild(s);
+    });
+    document.getElementById('detay').showModal();
+  }
+
+  var sinifBtn = document.querySelectorAll('[data-sinif]');
+  Array.prototype.forEach.call(sinifBtn, function (b) {
+    if (giris && b.getAttribute('data-sinif') !== sinif) { b.disabled = true; b.title = 'Kod ile giriş yapıldı: kendi sınıfın kilitli.'; return; }
+    b.addEventListener('click', function () {
+      sinif = b.getAttribute('data-sinif');
+      Array.prototype.forEach.call(sinifBtn, function (x) { x.classList.toggle('secili', x === b); });
+      ciz();
+    });
+  });
+  Array.prototype.forEach.call(sinifBtn, function (b) {
+    b.classList.toggle('secili', b.getAttribute('data-sinif') === sinif);
+  });
+
+  var iptRad = document.querySelectorAll('input[name="ipt"]');
+  Array.prototype.forEach.call(iptRad, function (r) {
+    if (giris && giris.seviye.charAt(0) === 'i' && r.value !== ipt && r.value !== 'tumu') r.disabled = true;
+    if (r.value === ipt) r.checked = true;
+    r.addEventListener('change', function () { ipt = r.value; ciz(); });
+  });
+
+  document.getElementById('arama').addEventListener('input', function (e) {
+    arama = e.target.value.trim(); ciz();
+  });
+  document.getElementById('temizleBtn').addEventListener('click', function () {
+    if (giris) { dqBildir('Kod ile giriş yapıldığı için sınıf değiştirilemez.'); return; }
+    sinif = 'tumu'; ipt = 'tumu'; arama = '';
+    document.getElementById('arama').value = '';
+    document.querySelectorAll('input[name="ipt"]')[0].checked = true;
+    Array.prototype.forEach.call(sinifBtn, function (x) { x.classList.toggle('secili', x.getAttribute('data-sinif') === 'tumu'); });
+    ciz();
+  });
+
+  document.getElementById('detayKapat').addEventListener('click', function () {
+    document.getElementById('detay').close();
+  });
+  document.getElementById('detayBaslat').addEventListener('click', function () {
+    document.getElementById('detay').close();
+    dqBildir((seciliEtkinlik ? seciliEtkinlik.ad : 'Etkinlik') + ' açılıyor… (tasarım önizlemesi)');
+  });
+  document.getElementById('detay').addEventListener('click', function (e) {
+    if (e.target === this) this.close();
+  });
+
+  ciz();
+})();
+</script>
+</body>
+</html>

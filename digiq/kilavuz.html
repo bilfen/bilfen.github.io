@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="tr" data-tema="acik">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef5ff">
+<title>Bilfen DigiQuest — Kullanım Kılavuzu</title>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/web/favicon-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/tasarim.css">
+<style>
+  .kilavuz-duzen{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start}
+  .icindekiler{position:sticky;top:14px}
+  .icindekiler a{display:block;padding:7px 10px;border-radius:9px;text-decoration:none;font-size:.84rem;font-weight:700;color:var(--murekkep-2)}
+  .icindekiler a:hover{background:var(--yuzey-yumusak);color:var(--lacivert-2)}
+  .bolum + .bolum{margin-top:16px}
+  .bolum h2{display:flex;align-items:center;gap:8px;font-size:1.02rem;margin-bottom:8px}
+  .bolum p,.bolum li{font-size:.86rem;color:var(--murekkep-2);line-height:1.6}
+  .bolum ul,.bolum ol{margin:6px 0 0 20px;display:grid;gap:5px}
+  .bolum li::marker{color:var(--mavi);font-weight:800}
+  .adim-kutu{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--cizgi);border-radius:12px;background:var(--yuzey-yumusak);margin-top:8px}
+  .adim-kutu .simge{font-size:1.2rem;line-height:1.2}
+  .sss{border:1px solid var(--cizgi);border-radius:12px;padding:0 14px;margin-top:8px;background:var(--yuzey-duz)}
+  .sss summary{cursor:pointer;font-weight:800;font-size:.86rem;padding:11px 0;list-style:none;display:flex;justify-content:space-between;gap:8px}
+  .sss summary::-webkit-details-marker{display:none}
+  .sss summary::after{content:'＋';color:var(--mavi);font-weight:800}
+  .sss[open] summary::after{content:'−'}
+  .sss p{padding:0 0 11px;font-size:.83rem;color:var(--yazi-ince)}
+  @media (max-width:820px){.kilavuz-duzen{grid-template-columns:1fr}.icindekiler{position:static}}
+</style>
+</head>
+<body>
+<a class="atla" href="#icerik">İçeriğe atla</a>
+
+<div class="sahne">
+  <header class="ust">
+    <div class="ust-sol">
+      <a class="geri-link" href="index.html">← Kapıya dön</a>
+      <a class="geri-link" href="panel.html">👩‍🏫 Panel</a>
+    </div>
+    <div class="ust-sag">
+      <span class="marka">
+        <img src="assets/web/bilfen-logo.webp" width="121" height="30" alt="Bilfen Eğitim Kurumları">
+      </span>
+      <button type="button" class="tema-btn" id="temaBtn" aria-pressed="false" title="Koyu temaya geç">☾</button>
+    </div>
+  </header>
+
+  <main class="sayfa" id="icerik">
+    <div class="sayfa-bas">
+      <h1>Kullanım <span>kılavuzu</span></h1>
+      <p>Öğrenci girişinden etkinlik oluşturmaya kadar tüm adımlar. Kısa tutuldu; her başlık tek bir işi anlatır.</p>
+    </div>
+
+    <div class="kilavuz-duzen">
+      <aside class="kart icindekiler" style="padding:12px">
+        <b style="font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--yazi-ince);display:block;padding:4px 10px 6px">İçindekiler</b>
+        <a href="#ogrenci">Öğrenci girişi</a>
+        <a href="#havuz">Etkinlik havuzu</a>
+        <a href="#panel">Öğretmen paneli</a>
+        <a href="#olustur">Etkinlik oluşturma</a>
+        <a href="#kodlar">Aylık kodlar</a>
+        <a href="#gonder">Etkinlik gönderme</a>
+        <a href="#sss">Sık sorulan sorular</a>
+      </aside>
+
+      <div>
+        <section class="kart bolum" id="ogrenci">
+          <h2>🎓 Öğrenci girişi</h2>
+          <p>Öğrenci hesap açmaz. Kapıda iki bilgi yeterlidir.</p>
+          <div class="adim-kutu"><span class="simge">🎓</span><div><b>Sınıfını seç.</b> 1. sınıfta IPT seçimi gerekmez; diğer sınıflarda IPT kategorisi isteğe bağlıdır.</div></div>
+          <div class="adim-kutu"><span class="simge">🔑</span><div><b>Aylık kodu gir.</b> Kod 4 hanelidir ve her ay değişir. Öğretmen panelindeki “Aylık Kodlar” bölümünden alınır.</div></div>
+          <div class="adim-kutu"><span class="simge">🚀</span><div><b>Etkinliklere geç.</b> Kod doğruysa öğrenci yalnız kendi seviyesinin etkinliklerini görür.</div></div>
+          <p style="margin-top:10px;font-size:.8rem;color:var(--yazi-ince)">🔒 Ad, e-posta ve şifre istenmez. Öğrenci verisi saklanmaz.</p>
+        </section>
+
+        <section class="kart bolum" id="havuz">
+          <h2>🧩 Etkinlik havuzu</h2>
+          <ul>
+            <li>Sınıf çipleri ve IPT hapları listeyi süzer.</li>
+            <li>Arama kutusu etkinlik adı, açıklama ve tür içinde arar.</li>
+            <li>Karta dokununca detay penceresi açılır: süre, sınıflar, IPT kategorileri.</li>
+            <li>Etkinlikler tarayıcıda çalışır; ek kurulum gerekmez.</li>
+          </ul>
+        </section>
+
+        <section class="kart bolum" id="panel">
+          <h2>👩‍🏫 Öğretmen paneli</h2>
+          <p>Panel beş bölümden oluşur:</p>
+          <ul>
+            <li><b>Tahta Etkinlikleri:</b> sınıfta birlikte açılacak etkinlikler.</li>
+            <li><b>Etkinlik Yönetimi:</b> etkinliği aç, kapat; durumları gör.</li>
+            <li><b>Etkinlik Oluştur:</b> yeni etkinlik ekle.</li>
+            <li><b>Öğrenciler:</b> sınıf listesini yönet.</li>
+            <li><b>Aylık Kodlar:</b> 13 seviyenin kodunu gör ve yenile.</li>
+          </ul>
+        </section>
+
+        <section class="kart bolum" id="olustur">
+          <h2>✍️ Etkinlik oluşturma</h2>
+          <ol>
+            <li>Etkinlik adını ve konuyu yaz.</li>
+            <li>Müfredat temasını seç (isteğe bağlı).</li>
+            <li>Kullanılacağı sınıfları işaretle.</li>
+            <li>Açılış tarihini gir. Boş bırakırsan hemen yayınlanır.</li>
+            <li>Açıklamayı yaz ve “Etkinliği kaydet”e bas.</li>
+          </ol>
+          <p style="margin-top:8px">Kaydedilen etkinlik “Oluşturduğum Etkinlikler” listesine düşer. Buradan önizleyebilir veya silebilirsin.</p>
+        </section>
+
+        <section class="kart bolum" id="kodlar">
+          <h2>🔑 Aylık kodlar</h2>
+          <p>Her sınıf (1–7) ve her IPT kategorisi (2–7) için bir kod üretilir. “Kodları yenile”ye bastığında tüm kodlar değişir; eski kodlar geçersiz olur. Yeni kodları öğrencilere duyur.</p>
+          <p style="margin-top:6px">Kodlar yalnızca öğretmen panelinde görünür. Doğrulama sunucuda yapılır; öğrenciye kod listesi açılmaz.</p>
+        </section>
+
+        <section class="kart bolum" id="gonder">
+          <h2>✉️ Etkinlik gönderme</h2>
+          <ul>
+            <li>Ad, e-posta, etkinlik adı, konu ve sınıfları doldur.</li>
+            <li>Açıklama en az 15 karakter olmalı.</li>
+            <li>Drive bağlantısı veya HTML dosyası ekleyebilirsin.</li>
+            <li>Paylaşım izni kutusunu işaretle ve gönder.</li>
+            <li>Gönderim yönetici onayına gider; onaylanınca yayınlanır.</li>
+          </ul>
+        </section>
+
+        <section class="kart bolum" id="sss">
+          <h2>❓ Sık sorulan sorular</h2>
+          <details class="sss"><summary>Kodu unuttum, ne yapmalıyım?</summary><p>Öğretmenine sor. Kod her ay değişir ve panelde görünür.</p></details>
+          <details class="sss"><summary>1. sınıfta IPT neden kapalı?</summary><p>1. sınıfta IPT kategorisi yoktur. Yalnız sınıf etkinlikleri gösterilir.</p></details>
+          <details class="sss"><summary>Etkinlik açılmıyor, “kapalı” diyor.</summary><p>Öğretmen etkinliği kapatmış olabilir. Açılmasını isteyin.</p></details>
+          <details class="sss"><summary>Gönderdiğim etkinlik ne zaman yayınlanır?</summary><p>Yönetici onayından sonra, genellikle 2 iş günü içinde.</p></details>
+        </section>
+      </div>
+    </div>
+
+    <div class="sayfa-alt">
+      <span>Bilfen Bilişim Zümresi · DigiQuest</span>
+      <span><a href="etkinlik-gonder.html">Etkinlik gönder</a></span>
+    </div>
+  </main>
+</div>
+<script src="assets/tasarim.js"></script>
+</body>
+</html>
