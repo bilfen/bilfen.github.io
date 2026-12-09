@@ -4,12 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#eef5ff">
-<title>Bilfen DigiQuest — Etkinlik Gönder</title>
+<title>Bilfen DigiQuest — Etkinlik Ekle</title>
 <link rel="icon" type="image/png" sizes="64x64" href="assets/web/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/tasarim.css">
+<style>
+  .kaynak-sec{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .kutu{display:none;margin-top:10px}
+  .kutu.acik{display:block}
+  .dosya-sec{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1.5px dashed var(--cizgi);border-radius:12px;padding:10px 14px;font-weight:700;font-size:.86rem;color:var(--lacivert-2);background:rgba(255,255,255,.6)}
+  #gOnizleGorsel{display:none;max-width:180px;max-height:110px;border-radius:10px;margin-top:8px;border:2px solid var(--cizgi)}
+  #onizlemeKat{position:fixed;inset:0;z-index:120;background:rgba(8,12,24,.86);display:none;align-items:center;justify-content:center;padding:16px}
+  #onizlemeKat.acik{display:flex}
+  #onizlemeKat .pencere{position:relative;width:min(960px,100%);height:min(78vh,720px);background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  #onizlemeKat iframe{width:100%;height:100%;border:0;background:#fff}
+  #onizlemeKat .kapat{position:absolute;top:-14px;right:-14px;width:42px;height:42px;border-radius:50%;border:0;background:#1e293b;color:#fff;font-size:17px;cursor:pointer;z-index:2}
+  .ge-gizli{position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;width:0;overflow:hidden}
+</style>
 </head>
 <body>
 <a class="atla" href="#icerik">İçeriğe atla</a>
@@ -28,10 +41,10 @@
     </div>
   </header>
 
-  <main class="sayfa" id="icerik" style="max-width:820px">
+  <main class="sayfa" id="icerik" style="max-width:860px">
     <div class="sayfa-bas">
-      <h1>Etkinlik <span>gönder</span></h1>
-      <p>Hazırladığın etkinliği platforma ekle. Gönderim yönetici onayına gider; onaylanınca tüm kampüslerdeki öğrencilere açılır.</p>
+      <h1>Etkinlik <span>ekle</span></h1>
+      <p>Öğretmen ya da öğrenci, herkes etkinlik önerebilir. Gönderiler yönetici onayından sonra havuza düşer; onaylanmadan görünmez.</p>
     </div>
 
     <section class="kart renkli" id="formKart">
@@ -40,94 +53,133 @@
         <span class="not">* işaretli alanlar zorunlu</span>
       </div>
 
-      <form id="gonderForm" novalidate>
-        <div class="izgara-2">
-          <label class="alan">
-            <span>Ad ve soyad *</span>
-            <input class="girdi" id="gAd" autocomplete="name" placeholder="örn. Ahmet Gedik" maxlength="60">
-            <small class="hata-metin" id="gAdHata"></small>
-          </label>
-          <label class="alan">
-            <span>Okul e-postası *</span>
-            <input class="girdi" id="gEposta" type="email" autocomplete="email" placeholder="ad.soyad@bilfen.k12.tr">
-            <small class="hata-metin" id="gEpostaHata"></small>
-          </label>
+      <form id="geForm" novalidate>
+        <label class="alan">
+          <span>Etkinlik adı *</span>
+          <input class="girdi" id="geAd" maxlength="120" placeholder="Örn. Yıldız Avı">
+          <small class="hata-metin" id="geAdHata"></small>
+        </label>
+
+        <label class="alan">
+          <span>Müfredat teması *</span>
+          <select class="girdi" id="geTema">
+            <option value="">— Tema seç —</option>
+            <optgroup label="İlkokul Temaları">
+              <option value="ilk|Teknoloji Yolculuğum Başlıyor!">Teknoloji Yolculuğum Başlıyor!</option>
+              <option value="ilk|Dijital Vatandaşlık">Dijital Vatandaşlık</option>
+              <option value="ilk|Bilgi İşlemsel Düşünme ve Kodlama">Bilgi İşlemsel Düşünme ve Kodlama</option>
+              <option value="ilk|Yapay Zekâ Okuryazarlığı">Yapay Zekâ Okuryazarlığı</option>
+              <option value="ilk|Yaratıcı Tasarım">Yaratıcı Tasarım</option>
+              <option value="ilk|Üretkenlik">Üretkenlik</option>
+              <option value="ilk|Keşfet, Öğren, Eğlen!">Keşfet, Öğren, Eğlen!</option>
+            </optgroup>
+            <optgroup label="Ortaokul Temaları">
+              <option value="orta|Bilgi İşlemsel Düşünme ve Kodlama">Bilgi İşlemsel Düşünme ve Kodlama</option>
+              <option value="orta|Günlük Yaşam ve Teknoloji">Günlük Yaşam ve Teknoloji</option>
+              <option value="orta|Ad's Up">Ad's Up</option>
+              <option value="orta|Dijital Vatandaşlık">Dijital Vatandaşlık</option>
+              <option value="orta|Yaratıcı Tasarım">Yaratıcı Tasarım</option>
+              <option value="orta|Yapay Zeka Okuryazarlığı">Yapay Zeka Okuryazarlığı</option>
+            </optgroup>
+          </select>
+          <small class="ipucu-metin">Tema seçince Konu &amp; Tema dolar; ilkokul 1-4, ortaokul 5-7 işaretlenir.</small>
+          <small class="hata-metin" id="geTemaHata"></small>
+        </label>
+
+        <label class="alan">
+          <span>Konu &amp; tema *</span>
+          <input class="girdi" id="geKonu" maxlength="160" placeholder="Örn. Fare kullanma ve dikkat">
+          <small class="hata-metin" id="geKonuHata"></small>
+        </label>
+
+        <div class="alan">
+          <span>Kullanılacağı yerler *</span>
+          <div class="secimler" id="geYerler"></div>
+          <small class="hata-metin" id="geYerHata"></small>
         </div>
 
         <div class="izgara-2">
           <label class="alan">
-            <span>Etkinlik adı *</span>
-            <input class="girdi" id="gEtkinlik" placeholder="örn. Algoritma Macerası" maxlength="60">
-            <small class="hata-metin" id="gEtkinlikHata"></small>
+            <span>Yayın açılışı (isteğe bağlı)</span>
+            <input class="girdi" id="geAcilis" type="datetime-local">
+            <small class="ipucu-metin">Boşsa onaylanınca hemen yayınlanır.</small>
           </label>
           <label class="alan">
-            <span>Konu ve tema *</span>
-            <input class="girdi" id="gKonu" placeholder="örn. Algoritma — Uzay teması" maxlength="80">
-            <small class="hata-metin" id="gKonuHata"></small>
+            <span>Yayın kapanışı (isteğe bağlı)</span>
+            <input class="girdi" id="geKapanis" type="datetime-local">
+            <small class="ipucu-metin">Boşsa süresiz açık kalır.</small>
           </label>
         </div>
 
         <div class="alan">
-          <span>Sınıflar *</span>
-          <div class="secimler" id="gSiniflar">
-            <label class="secim"><input type="checkbox" value="1"><span>1. Sınıf</span></label>
-            <label class="secim"><input type="checkbox" value="2"><span>2. Sınıf</span></label>
-            <label class="secim"><input type="checkbox" value="3"><span>3. Sınıf</span></label>
-            <label class="secim"><input type="checkbox" value="4"><span>4. Sınıf</span></label>
-            <label class="secim"><input type="checkbox" value="5"><span>5. Sınıf</span></label>
-            <label class="secim"><input type="checkbox" value="6"><span>6. Sınıf</span></label>
-            <label class="secim"><input type="checkbox" value="7"><span>7. Sınıf</span></label>
+          <span>İçerik kaynağı *</span>
+          <div class="kaynak-sec">
+            <button type="button" class="cip secili" data-kaynak="dosya">📄 HTML dosyası yükle</button>
+            <button type="button" class="cip" data-kaynak="drive">🔗 Bağlantı ver</button>
+            <button type="button" class="cip" data-kaynak="kod">✂️ Kodu yapıştır</button>
           </div>
-          <small class="hata-metin" id="gSinifHata"></small>
+
+          <div class="kutu acik" id="geKutuDosya">
+            <label class="dosya-sec">📂 HTML dosyası seç
+              <input type="file" id="geDosya" accept=".html,.htm,text/html" hidden>
+            </label>
+            <p class="ipucu-metin" id="geDosyaAdi">Dosya seçilmedi</p>
+            <small class="ipucu-metin">Tek dosyalık (HTML+CSS+JS bir arada) etkinlik seç. En fazla 5 MB.</small>
+          </div>
+
+          <div class="kutu" id="geKutuDrive">
+            <input class="girdi" id="geDrive" placeholder="https://drive.google.com/…">
+            <small class="ipucu-metin">Drive paylaşımını “Bağlantısı olan herkes” yap.</small>
+          </div>
+
+          <div class="kutu" id="geKutuKod">
+            <textarea class="metin" id="geKod" spellcheck="false" placeholder="&lt;!DOCTYPE html&gt; … etkinliğin tamamını buraya yapıştır"></textarea>
+          </div>
+          <small class="hata-metin" id="geIcerikHata"></small>
         </div>
 
-        <label class="alan">
-          <span>Açıklama *</span>
-          <textarea class="metin" id="gAciklama" maxlength="300" placeholder="Etkinliğin amacını ve nasıl oynandığını kısaca anlat."></textarea>
-          <small class="ipucu-metin"><span id="gSayac">0</span>/300 karakter</small>
-          <small class="hata-metin" id="gAciklamaHata"></small>
-        </label>
-
-        <div class="izgara-2">
-          <label class="alan">
-            <span>İçerik bağlantısı</span>
-            <input class="girdi" id="gBaglanti" type="url" placeholder="https://drive.google.com/…">
-            <small class="ipucu-metin">Drive bağlantısını “Bağlantısı olan herkes” yap.</small>
-            <small class="hata-metin" id="gBaglantiHata"></small>
-          </label>
-          <label class="alan">
-            <span>HTML dosyası</span>
-            <input class="girdi" id="gDosya" type="file" accept=".html,.htm">
-            <small class="ipucu-metin">Tek dosyalık etkinlik önerilir. En fazla 2 MB.</small>
-            <small class="hata-metin" id="gDosyaHata"></small>
-          </label>
+        <div class="alan">
+          <span>Önizleme görseli *</span>
+          <div class="kaynak-sec">
+            <label class="dosya-sec">🖼️ Görsel yükle
+              <input type="file" id="geGorsel" accept="image/*" hidden>
+            </label>
+            <button type="button" class="cip" id="geGorselOlustur">📷 Oluştur (ekran görüntüsü)</button>
+          </div>
+          <p class="ipucu-metin" id="geGorselDurum">Dosya seçince veya kod yapışınca ekran görüntüsü otomatik alınır; ya da 📷 Oluştur’a bas.</p>
+          <img id="gOnizleGorsel" alt="Önizleme görseli">
+          <small class="hata-metin" id="geGorselHata"></small>
         </div>
 
         <div class="alan">
           <span>İzin *</span>
           <label class="secim" style="display:flex;gap:8px">
-            <input type="checkbox" id="gOnay">
+            <input type="checkbox" id="geOnay">
             <span>Bu etkinlik bana aittir ve Bilfen DigiQuest’te paylaşılmasına izin veriyorum.</span>
           </label>
-          <small class="hata-metin" id="gOnayHata"></small>
+          <small class="hata-metin" id="geOnayHata"></small>
         </div>
 
-        <p class="uyari" id="gHata" role="alert" hidden></p>
+        <div class="ge-gizli" aria-hidden="true"><label>Boş bırakın<input type="text" id="geHoneypot" tabindex="-1" autocomplete="off"></label></div>
+
+        <p class="uyari" id="geHata" role="alert" hidden></p>
+
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
-          <button class="btn" type="submit">✉️ Gönderimi tamamla</button>
-          <button class="btn ikincil" type="button" id="gTemizle">Formu temizle</button>
+          <button class="btn ikincil" type="button" id="geOnizleBtn">👁 Önizle</button>
+          <button class="btn" type="submit" id="geGonderBtn">💾 Etkinliği kaydet</button>
         </div>
+        <p class="ipucu-metin" style="margin-top:12px;text-align:center">Gönderin yönetici onayına gider. Onaylanınca havuza eklenir.</p>
       </form>
     </section>
 
     <section class="kart" id="basariKart" hidden>
       <div style="text-align:center;padding:10px 0">
         <div style="font-size:2.6rem">✅</div>
-        <h2 style="margin-top:6px">Gönderim alındı</h2>
+        <h2 style="margin-top:6px">Etkinliğin onaya gönderildi</h2>
         <p style="color:var(--yazi-ince);font-size:.9rem;margin-top:4px" id="basariMetin"></p>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px">
           <a class="btn" href="portal.html">Etkinliklere göz at</a>
-          <button class="btn ikincil" type="button" id="yeniGonderim">Yeni gönderim</button>
+          <button class="btn ikincil" type="button" id="yeniGonderim">✉️ Yeni etkinlik ekle</button>
         </div>
       </div>
     </section>
@@ -139,88 +191,350 @@
   </main>
 </div>
 
+<div id="onizlemeKat" aria-hidden="true">
+  <div class="pencere">
+    <button class="kapat" id="onizlemeKapat" title="Kapat" aria-label="Kapat">✕</button>
+    <iframe id="onizlemeFrame" title="Etkinlik önizlemesi" sandbox="allow-scripts"></iframe>
+  </div>
+</div>
+
 <div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
 <script src="assets/tasarim.js"></script>
 <script>
 (function () {
   'use strict';
-  function alanHata(id, metin) {
-    var el = document.getElementById(id);
-    el.textContent = metin || '';
-    el.classList.toggle('gorunur', !!metin);
-    var kutu = el.closest('.alan');
-    if (kutu) kutu.classList.toggle('hatali', !!metin);
+  var $ = function (id) { return document.getElementById(id); };
+  var SUNUCU = 'https://zvqwhesibqntcnpqoytm.supabase.co';
+  var ANON = 'sb_publishable_hU6il_Kq9_E_57WqaOT8BA_iLtDPpuM';
+
+  /* -------- Kullanım yerleri: sınıf, IPT ve öğretmen aracı -------- */
+  var secimler = [];
+  function tokenEtiketi(t) {
+    if (t === 'arac') return '👩‍🏫 Öğretmen aracı';
+    var n = parseInt(t.slice(1), 10);
+    return t.charAt(0) === 's' ? n + '. Sınıf' : n + ' IPT';
   }
-  ['gAd', 'gEposta', 'gEtkinlik', 'gKonu', 'gAciklama', 'gBaglanti', 'gDosya'].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (el) el.addEventListener('input', function () {
-      var h = document.getElementById(id + 'Hata');
-      if (h) { h.classList.remove('gorunur'); el.closest('.alan') && el.closest('.alan').classList.remove('hatali'); }
+  var tokenlar = ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 'i2', 'i3', 'i4', 'i5', 'i6', 'i7', 'arac'];
+  tokenlar.forEach(function (t) {
+    var l = document.createElement('label');
+    l.className = 'secim';
+    l.innerHTML = '<input type="checkbox" value="' + t + '"><span>' + tokenEtiketi(t) + '</span>';
+    l.querySelector('input').addEventListener('change', function () {
+      var i = secimler.indexOf(t);
+      if (this.checked) { if (i < 0) secimler.push(t); }
+      else if (i >= 0) secimler.splice(i, 1);
+      alanHata('geYerHata', '');
+    });
+    $('geYerler').appendChild(l);
+  });
+
+  /* -------- Tema: konu ve sınıf seçimlerini doldur -------- */
+  $('geTema').addEventListener('change', function () {
+    var v = this.value;
+    if (!v) return;
+    var p = v.split('|');
+    $('geKonu').value = p[1];
+    secimler = secimler.filter(function (t) { return t.charAt(0) !== 's'; });
+    (p[0] === 'ilk' ? [1, 2, 3, 4] : [5, 6, 7]).forEach(function (n) {
+      if (secimler.indexOf('s' + n) < 0) secimler.push('s' + n);
+    });
+    Array.prototype.forEach.call($('geYerler').querySelectorAll('input'), function (i) {
+      i.checked = secimler.indexOf(i.value) >= 0;
+    });
+    alanHata('geTemaHata', '');
+  });
+
+  /* -------- Kaynak seçimi -------- */
+  var tip = 'dosya', dosyaMetin = '', gorsel = '';
+  var kaynakBtn = Array.prototype.slice.call(document.querySelectorAll('[data-kaynak]'));
+  kaynakBtn.forEach(function (b) {
+    b.addEventListener('click', function () {
+      tip = b.getAttribute('data-kaynak');
+      kaynakBtn.forEach(function (x) { x.classList.toggle('secili', x === b); });
+      $('geKutuDosya').classList.toggle('acik', tip === 'dosya');
+      $('geKutuDrive').classList.toggle('acik', tip === 'drive');
+      $('geKutuKod').classList.toggle('acik', tip === 'kod');
+      otomatikGorsel();
     });
   });
-  document.getElementById('gAciklama').addEventListener('input', function () {
-    document.getElementById('gSayac').textContent = this.value.length;
+
+  $('geDosya').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) { dosyaMetin = ''; $('geDosyaAdi').textContent = 'Dosya seçilmedi'; otomatikGorsel(); return; }
+    if (f.size > 5 * 1024 * 1024) { alanHata('geIcerikHata', 'HTML dosyası en fazla 5 MB olabilir.'); this.value = ''; return; }
+    var okur = new FileReader();
+    okur.onload = function () {
+      dosyaMetin = String(okur.result || '');
+      $('geDosyaAdi').textContent = '✅ ' + f.name + ' (' + Math.round(f.size / 1024) + ' KB)';
+      otomatikGorsel();
+    };
+    okur.readAsText(f);
+    $('geDosyaAdi').textContent = 'Okunuyor…';
   });
 
-  document.getElementById('gonderForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var genel = document.getElementById('gHata');
-    genel.hidden = true;
-    ['gAdHata', 'gEpostaHata', 'gEtkinlikHata', 'gKonuHata', 'gSinifHata', 'gAciklamaHata', 'gBaglantiHata', 'gDosyaHata', 'gOnayHata'].forEach(function (id) { alanHata(id, ''); });
+  $('geGorsel').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    if (f.size > 400 * 1024) { alanHata('geGorselHata', 'Önizleme görseli en fazla 400 KB olabilir.'); this.value = ''; return; }
+    var okur = new FileReader();
+    okur.onload = function () {
+      gorselUygula(String(okur.result || ''), '✅ ' + f.name + ' yüklendi');
+    };
+    okur.readAsDataURL(f);
+  });
 
-    var ad = document.getElementById('gAd').value.trim().replace(/\s+/g, ' ');
-    var eposta = document.getElementById('gEposta').value.trim();
-    var etkinlik = document.getElementById('gEtkinlik').value.trim();
-    var konu = document.getElementById('gKonu').value.trim();
-    var aciklama = document.getElementById('gAciklama').value.trim();
-    var baglanti = document.getElementById('gBaglanti').value.trim();
-    var dosya = document.getElementById('gDosya').files[0];
-    var onay = document.getElementById('gOnay').checked;
-    var siniflar = Array.prototype.map.call(document.querySelectorAll('#gSiniflar input:checked'), function (x) { return Number(x.value); });
-    var gecerli = true;
+  /* -------- Ekran görüntüsü: etkinlik içeriğini çiz -------- */
+  var EKRAN_W = 800, EKRAN_H = 560, JPEG_Q = 0.72;
+  function htmlSarmala(kod) {
+    var k = String(kod || '').trim();
+    if (!k) return '';
+    if (/<!doctype\s+html>/i.test(k) || /<html[\s>]/i.test(k)) return k;
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + k + '</body></html>';
+  }
+  function ekranGorunumu(icerik) {
+    return new Promise(function (coz, reddet) {
+      var frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+      frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + EKRAN_W + 'px;height:' + EKRAN_H + 'px;border:0;';
+      frame.srcdoc = htmlSarmala(icerik);
+      var bitti = false;
+      function temizle(sonuc) {
+        if (bitti) return;
+        bitti = true;
+        try { frame.remove(); } catch (e) {}
+        if (sonuc instanceof Error) reddet(sonuc); else coz(sonuc);
+      }
+      frame.onload = function () {
+        setTimeout(function () {
+          try {
+            var d = frame.contentWindow.document;
+            var sw = Math.max(d.documentElement.scrollWidth || 0, EKRAN_W);
+            var sh = Math.max(d.documentElement.scrollHeight || 0, EKRAN_H);
+            var htmlStr = new XMLSerializer().serializeToString(d.documentElement);
+            var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + EKRAN_W + '" height="' + EKRAN_H + '">' +
+              '<foreignObject width="100%" height="100%">' +
+              '<div xmlns="http://www.w3.org/1999/xhtml" style="width:' + sw + 'px;height:' + sh + 'px;transform:scale(' + (EKRAN_W / sw) + ');transform-origin:top left;background:white">' +
+              htmlStr + '</div></foreignObject></svg>';
+            var img = new Image();
+            img.onload = function () {
+              var canvas = document.createElement('canvas');
+              canvas.width = EKRAN_W; canvas.height = EKRAN_H;
+              var ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, EKRAN_W, EKRAN_H);
+              ctx.drawImage(img, 0, 0);
+              temizle(canvas.toDataURL('image/jpeg', JPEG_Q));
+            };
+            img.onerror = function () { temizle(new Error('gorsel-yuklenemedi')); };
+            img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+          } catch (e) { temizle(new Error(e.message)); }
+        }, 700);
+      };
+      document.body.appendChild(frame);
+      setTimeout(function () { temizle(new Error('sure-asimi')); }, 8000);
+    });
+  }
 
-    if (ad.length < 3 || ad.indexOf(' ') === -1) { alanHata('gAdHata', 'Ad ve soyad yaz (en az iki kelime).'); gecerli = false; }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(eposta)) { alanHata('gEpostaHata', 'Geçerli bir e-posta yaz.'); gecerli = false; }
-    if (etkinlik.length < 3) { alanHata('gEtkinlikHata', 'Etkinlik adı en az 3 karakter olmalı.'); gecerli = false; }
-    if (!konu) { alanHata('gKonuHata', 'Konu ve tema alanını doldur.'); gecerli = false; }
-    if (!siniflar.length) { alanHata('gSinifHata', 'En az bir sınıf seç.'); gecerli = false; }
-    if (aciklama.length < 15) { alanHata('gAciklamaHata', 'Açıklama en az 15 karakter olmalı.'); gecerli = false; }
-    if (baglanti && !/^https?:\/\/\S+$/i.test(baglanti)) { alanHata('gBaglantiHata', 'Bağlantı http:// veya https:// ile başlamalı.'); gecerli = false; }
-    if (dosya && dosya.size > 2 * 1024 * 1024) { alanHata('gDosyaHata', 'Dosya 2 MB’den büyük olamaz.'); gecerli = false; }
-    if (!onay) { alanHata('gOnayHata', 'Paylaşım izni kutusunu işaretle.'); gecerli = false; }
+  /* Yedek görsel: ekran görüntüsü alınamazsa adı taşıyan poster üretir */
+  function gorselOlustur(ad, konu) {
+    var renkler = [['#6366f1', '#a78bfa'], ['#ec4899', '#f9a8d4'], ['#f59e0b', '#fcd34d'], ['#10b981', '#6ee7b7'], ['#0ea5e9', '#7dd3fc'], ['#8b5cf6', '#d8b4fe']];
+    var h = 0, s = (ad || 'Etkinlik');
+    for (var i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    var r = renkler[Math.abs(h) % renkler.length];
+    var guvenli = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560">' +
+      '<defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="' + r[0] + '"/><stop offset="100%" stop-color="' + r[1] + '"/></linearGradient></defs>' +
+      '<rect width="800" height="560" fill="url(#g)"/>' +
+      '<text x="400" y="240" text-anchor="middle" font-size="96">🧩</text>' +
+      '<text x="400" y="340" text-anchor="middle" font-size="38" font-weight="bold" fill="white" font-family="system-ui,sans-serif">' + guvenli(ad).slice(0, 34) + '</text>' +
+      '<text x="400" y="392" text-anchor="middle" font-size="24" fill="rgba(255,255,255,0.88)" font-family="system-ui,sans-serif">' + guvenli(konu || '').slice(0, 46) + '</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+  }
 
-    if (!gecerli) {
-      genel.hidden = false;
-      genel.textContent = 'Gönderim tamamlanamadı. İşaretli alanları düzelt.';
-      var ilk = document.querySelector('.alan.hatali');
-      if (ilk) ilk.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  function gorselUygula(dataUrl, metin) {
+    gorsel = dataUrl;
+    var img = $('gOnizleGorsel');
+    img.src = gorsel;
+    img.style.display = 'block';
+    $('geGorselDurum').textContent = metin;
+    alanHata('geGorselHata', '');
+  }
+
+  function icerikBul() {
+    if (tip === 'dosya') return dosyaMetin;
+    if (tip === 'drive') return $('geDrive').value.trim();
+    return $('geKod').value.trim();
+  }
+
+  var otomatikZaman = null;
+  function otomatikGorsel() {
+    clearTimeout(otomatikZaman);
+    if (tip === 'drive') {
+      $('geGorselDurum').textContent = 'Bağlantı için otomatik görsel alınamaz — 🖼️ Görsel yükle ya da 📷 Oluştur ile ekle.';
       return;
     }
+    var icerik = icerikBul();
+    if (!icerik) {
+      $('geGorselDurum').textContent = 'Dosya seçince veya kod yapışınca ekran görüntüsü otomatik alınır; ya da 📷 Oluştur’a bas.';
+      return;
+    }
+    otomatikZaman = setTimeout(function () {
+      $('geGorselDurum').textContent = '📷 Ekran görüntüsü alınıyor…';
+      ekranGorunumu(icerik).then(function (d) {
+        gorselUygula(d, '✅ Ekran görüntüsü otomatik alındı');
+      }).catch(function () {
+        gorselUygula(gorselOlustur($('geAd').value.trim() || 'Etkinlik', $('geKonu').value.trim()), '✅ Görsel oluşturuldu');
+      });
+    }, 600);
+  }
+  $('geKod').addEventListener('input', otomatikGorsel);
 
-    var liste = dqOku('dqt_gonderiler', []);
-    liste.unshift({ ad: ad, eposta: eposta, etkinlik: etkinlik, konu: konu, siniflar: siniflar, aciklama: aciklama, baglanti: baglanti, tarih: new Date().toISOString() });
-    dqYaz('dqt_gonderiler', liste);
-
-    document.getElementById('formKart').hidden = true;
-    document.getElementById('basariKart').hidden = false;
-    document.getElementById('basariMetin').textContent = etkinlik + ' etkinliğin onaya gönderildi. Onaylanınca ' + siniflar.join(', ') + '. sınıflarda yayınlanacak.';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  $('geGorselOlustur').addEventListener('click', function () {
+    var icerik = icerikBul();
+    var ad = $('geAd').value.trim() || 'Etkinlik';
+    var konu = $('geKonu').value.trim();
+    if ((tip === 'dosya' || tip === 'kod') && icerik) {
+      $('geGorselDurum').textContent = '📷 Ekran görüntüsü alınıyor…';
+      ekranGorunumu(icerik).then(function (d) { gorselUygula(d, '✅ Ekran görüntüsü alındı'); })
+        .catch(function () { gorselUygula(gorselOlustur(ad, konu), '✅ Görsel oluşturuldu'); });
+    } else {
+      gorselUygula(gorselOlustur(ad, konu), '✅ Görsel oluşturuldu');
+    }
   });
 
-  document.getElementById('gTemizle').addEventListener('click', function () {
-    document.getElementById('gonderForm').reset();
-    document.getElementById('gSayac').textContent = '0';
-    document.querySelectorAll('.hata-metin').forEach(function (h) { h.classList.remove('gorunur'); });
-    document.querySelectorAll('.alan').forEach(function (a) { a.classList.remove('hatali'); });
-    document.getElementById('gHata').hidden = true;
-    dqBildir('Form temizlendi.');
+  /* -------- Hata gösterimi -------- */
+  function alanHata(id, metin) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = metin || '';
+    el.classList.toggle('gorunur', !!metin);
+  }
+  function genelHata(metin) {
+    var k = $('geHata');
+    k.textContent = metin || '';
+    k.hidden = !metin;
+  }
+
+  /* -------- Önizleme -------- */
+  function onizlemeKapat() {
+    $('onizlemeKat').classList.remove('acik');
+    $('onizlemeKat').setAttribute('aria-hidden', 'true');
+    $('onizlemeFrame').removeAttribute('srcdoc');
+  }
+  $('geOnizleBtn').addEventListener('click', function () {
+    if (tip === 'drive') { genelHata('Bağlantı burada önizlenemez; onaylanınca yeni sekmede açılır.'); return; }
+    var icerik = icerikBul();
+    if (!icerik) { genelHata('Önce içerik gir: dosya seç, bağlantı ver ya da kodu yapıştır.'); return; }
+    genelHata('');
+    $('onizlemeFrame').srcdoc = htmlSarmala(icerik);
+    $('onizlemeKat').classList.add('acik');
+    $('onizlemeKat').setAttribute('aria-hidden', 'false');
+  });
+  $('onizlemeKapat').addEventListener('click', onizlemeKapat);
+  $('onizlemeKat').addEventListener('click', function (e) { if (e.target.id === 'onizlemeKat') onizlemeKapat(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') onizlemeKapat(); });
+
+  /* -------- Gönderim -------- */
+  var acilisZamani = Date.now();
+  function dtIso(v) {
+    if (!v) return null;
+    var d = new Date(v);
+    return isNaN(d.getTime()) ? null : d.toISOString();
+  }
+
+  $('geForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    genelHata('');
+    ['geAdHata', 'geTemaHata', 'geKonuHata', 'geYerHata', 'geIcerikHata', 'geGorselHata', 'geOnayHata'].forEach(function (id) { alanHata(id, ''); });
+
+    var ad = $('geAd').value.trim();
+    var tema = $('geTema').value;
+    var konu = $('geKonu').value.trim();
+    var icerik = icerikBul();
+    var gecerli = true;
+
+    if ($('geHoneypot').value) { genelHata('Gönderim reddedildi.'); return; }
+    if (Date.now() - acilisZamani < 2500) { genelHata('Formu doldurup yeniden dene.'); return; }
+    if (!ad) { alanHata('geAdHata', 'Etkinlik adı yaz.'); gecerli = false; }
+    if (!tema) { alanHata('geTemaHata', 'Müfredat teması seç.'); gecerli = false; }
+    if (!konu) { alanHata('geKonuHata', 'Konu ve tema yaz.'); gecerli = false; }
+    if (!secimler.length) { alanHata('geYerHata', 'En az bir kullanım yeri seç.'); gecerli = false; }
+    if (!icerik) { alanHata('geIcerikHata', 'İçerik boş: dosya seç, bağlantı gir ya da kod yapıştır.'); gecerli = false; }
+    if (tip === 'drive' && icerik && !/^https?:\/\//i.test(icerik)) { alanHata('geIcerikHata', 'Bağlantı http:// veya https:// ile başlamalı.'); gecerli = false; }
+    if (!gorsel) { alanHata('geGorselHata', 'Önizleme görseli gerekli: görsel yükle ya da 📷 Oluştur’a bas.'); gecerli = false; }
+    if (!$('geOnay').checked) { alanHata('geOnayHata', 'Paylaşım izni kutusunu işaretle.'); gecerli = false; }
+
+    var acilisV = dtIso($('geAcilis').value);
+    var kapanisV = dtIso($('geKapanis').value);
+    if (acilisV && kapanisV && new Date(kapanisV) <= new Date(acilisV)) {
+      genelHata('Kapanış tarihi, açılış tarihinden sonra olmalı.'); return;
+    }
+    if (!gecerli) { genelHata('Gönderim tamamlanamadı. İşaretli alanları düzelt.'); return; }
+    if (gorsel.length + icerik.length > 5.5 * 1024 * 1024) { genelHata('Toplam içerik çok büyük (en fazla ~5 MB). Görseli küçültüp tekrar dene.'); return; }
+
+    var govde = {
+      campus_id: null,
+      ogretmen_id: null,
+      ogretmen_ad: '',
+      ogretmen_kullanici: '',
+      ad: ad,
+      konu: konu,
+      seviyeler: JSON.stringify(secimler.slice()),
+      tip: tip,
+      icerik: icerik,
+      durum: 'bekliyor',
+      gorsel: gorsel,
+      acilis: acilisV,
+      kapanis: kapanisV
+    };
+
+    var btn = $('geGonderBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Gönderiliyor…';
+
+    fetch(SUNUCU + '/rest/v1/ozel_etkinlik', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + ANON },
+      body: JSON.stringify(govde)
+    }).then(function (r) {
+      if (!r.ok) {
+        return r.text().then(function (t) {
+          var j = {};
+          try { j = JSON.parse(t); } catch (e) {}
+          throw new Error(j.message || ('Sunucu hatası (' + r.status + ')'));
+        });
+      }
+      return null;
+    }).then(function () {
+      $('formKart').hidden = true;
+      $('basariKart').hidden = false;
+      $('basariMetin').textContent = ad + ' adlı etkinlik onay bekliyor durumuna eklendi. Onaylanınca havuza düşecek.';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }).catch(function (e2) {
+      genelHata('Gönderilemedi: ' + e2.message);
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = '💾 Etkinliği kaydet';
+    });
   });
 
-  document.getElementById('yeniGonderim').addEventListener('click', function () {
-    document.getElementById('gonderForm').reset();
-    document.getElementById('gSayac').textContent = '0';
-    document.getElementById('basariKart').hidden = true;
-    document.getElementById('formKart').hidden = false;
+  $('yeniGonderim').addEventListener('click', function () {
+    $('geForm').reset();
+    secimler = [];
+    Array.prototype.forEach.call($('geYerler').querySelectorAll('input'), function (i) { i.checked = false; });
+    dosyaMetin = ''; gorsel = ''; tip = 'dosya';
+    $('geDosyaAdi').textContent = 'Dosya seçilmedi';
+    $('gOnizleGorsel').style.display = 'none';
+    $('gOnizleGorsel').removeAttribute('src');
+    $('geGorselDurum').textContent = 'Dosya seçince veya kod yapışınca ekran görüntüsü otomatik alınır; ya da 📷 Oluştur’a bas.';
+    kaynakBtn.forEach(function (x, i) { x.classList.toggle('secili', i === 0); });
+    $('geKutuDosya').classList.add('acik');
+    $('geKutuDrive').classList.remove('acik');
+    $('geKutuKod').classList.remove('acik');
+    genelHata('');
+    $('basariKart').hidden = true;
+    $('formKart').hidden = false;
+    acilisZamani = Date.now();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 })();

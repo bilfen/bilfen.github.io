@@ -11,6 +11,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/tasarim.css">
+<style>
+  #oynatKat{position:fixed;inset:0;z-index:120;background:rgba(8,12,24,.86);display:none;align-items:center;justify-content:center;padding:16px}
+  #oynatKat.acik{display:flex}
+  #oynatKat .pencere{position:relative;width:min(1100px,100%);height:min(84vh,780px);background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  #oynatKat iframe{width:100%;height:100%;border:0;background:#fff}
+  #oynatKat .kapat{position:absolute;top:-14px;right:-14px;width:42px;height:42px;border-radius:50%;border:0;background:#1e293b;color:#fff;font-size:17px;cursor:pointer;z-index:2}
+  #detayGorsel{width:100%;max-height:300px;object-fit:cover;border-radius:14px;margin-bottom:12px;border:1px solid var(--cizgi)}
+  .etkinlik-kart img{pointer-events:none}
+</style>
 </head>
 <body>
 <a class="atla" href="#icerik">İçeriğe atla</a>
@@ -38,7 +47,7 @@
     <section class="kart renkli" aria-label="Filtreler">
       <div class="kart-ust">
         <h2>Sınıf ve IPT seçimi</h2>
-        <span class="not" id="sonucNot">10 etkinlik</span>
+        <span class="not" id="sonucNot">Yükleniyor…</span>
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -90,6 +99,7 @@
 
 <dialog id="detay" aria-labelledby="detayBaslik">
   <div class="dialog-ic">
+    <img id="detayGorsel" alt="" hidden>
     <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
       <span id="detayEmoji" style="font-size:2rem;line-height:1"></span>
       <div>
@@ -106,6 +116,13 @@
   </div>
 </dialog>
 
+<div id="oynatKat" aria-hidden="true">
+  <div class="pencere">
+    <button class="kapat" id="oynatKapat" title="Kapat" aria-label="Kapat">✕</button>
+    <iframe id="oynatFrame" title="Etkinlik" sandbox="allow-scripts allow-pointer-lock allow-popups allow-modals"></iframe>
+  </div>
+</div>
+
 <div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
 <script src="assets/tasarim.js"></script>
 <script>
@@ -117,8 +134,8 @@
   var ipt = 'tumu';
   var arama = '';
   var seciliEtkinlik = null;
+  var tumu = [];
 
-  /* Kapıdan gelen öğrenci: kendi sınıfı seçili, diğerleri kapalı */
   if (giris) {
     var sv = DQ_seviye(giris.seviye);
     if (sv) {
@@ -129,8 +146,19 @@
     }
   }
 
+  function kapakHtml(e) {
+    var seviye = e.siniflar.length
+      ? (e.siniflar.length === 7 ? '1–7' : e.siniflar[0] + '–' + e.siniflar[e.siniflar.length - 1]) + '. sınıf'
+      : (e.iptler.length ? e.iptler[0] + ' IPT' : 'Etkinlik');
+    var ic = e.gorsel
+      ? '<img src="' + e.gorsel + '" alt="' + dqKacis(e.ad) + ' önizlemesi" loading="lazy">'
+      : '<span class="emoji" aria-hidden="true">' + e.emoji + '</span>';
+    return '<span class="etkinlik-kapak' + (e.gorsel ? ' foto' : '') + '" style="--k1:' + e.k1 + ';--k2:' + e.k2 + '">' +
+      ic + '<span class="rozet seviye">' + seviye + '</span></span>';
+  }
+
   function ciz() {
-    var liste = dqEtkinlikler().filter(function (e) {
+    var liste = tumu.filter(function (e) {
       if (sinif !== 'tumu' && e.siniflar.indexOf(Number(sinif)) === -1) return false;
       if (ipt !== 'tumu' && e.iptler.indexOf(Number(ipt)) === -1) return false;
       if (arama) {
@@ -146,15 +174,11 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'etkinlik-kart';
-      b.innerHTML =
-        '<span class="etkinlik-kapak" style="--k1:' + e.k1 + ';--k2:' + e.k2 + '">' +
-          '<span class="emoji" aria-hidden="true">' + e.emoji + '</span>' +
-          '<span class="rozet seviye">' + (e.siniflar.length === 7 ? '1–7' : e.siniflar[0] + '–' + e.siniflar[e.siniflar.length - 1]) + '. sınıf</span>' +
-        '</span>' +
+      b.innerHTML = kapakHtml(e) +
         '<span class="etkinlik-govde">' +
           '<h3>' + dqKacis(e.ad) + '</h3>' +
           '<p>' + dqKacis(e.aciklama) + '</p>' +
-          '<span class="etkinlik-alt"><span class="rozet">' + dqKacis(e.tur) + '</span><span class="rozet ipt">' + dqKacis(e.sure) + '</span></span>' +
+          '<span class="etkinlik-alt"><span class="rozet">' + dqKacis(e.tur) + '</span></span>' +
         '</span>';
       b.addEventListener('click', function () { detayAc(e); });
       kutu.appendChild(b);
@@ -166,9 +190,11 @@
 
   function detayAc(e) {
     seciliEtkinlik = e;
-    document.getElementById('detayEmoji').textContent = e.emoji;
+    var g = document.getElementById('detayGorsel');
+    if (e.gorsel) { g.src = e.gorsel; g.hidden = false; } else { g.removeAttribute('src'); g.hidden = true; }
+    document.getElementById('detayEmoji').textContent = e.gorsel ? '' : e.emoji;
     document.getElementById('detayBaslik').textContent = e.ad;
-    document.getElementById('detayAlt').textContent = e.tur + ' · ' + e.sure;
+    document.getElementById('detayAlt').textContent = e.tur;
     document.getElementById('detayAciklama').textContent = e.aciklama;
     var et = document.getElementById('detayEtiketler');
     et.innerHTML = '';
@@ -218,12 +244,47 @@
   document.getElementById('detayKapat').addEventListener('click', function () {
     document.getElementById('detay').close();
   });
-  document.getElementById('detayBaslat').addEventListener('click', function () {
-    document.getElementById('detay').close();
-    dqBildir((seciliEtkinlik ? seciliEtkinlik.ad : 'Etkinlik') + ' açılıyor…');
-  });
   document.getElementById('detay').addEventListener('click', function (e) {
     if (e.target === this) this.close();
+  });
+
+  /* Etkinliği başlat: içerik sunucudan gelir, iframe içinde çalışır */
+  function oynatKapat() {
+    document.getElementById('oynatKat').classList.remove('acik');
+    document.getElementById('oynatKat').setAttribute('aria-hidden', 'true');
+    document.getElementById('oynatFrame').removeAttribute('srcdoc');
+  }
+  document.getElementById('oynatKapat').addEventListener('click', oynatKapat);
+  document.getElementById('oynatKat').addEventListener('click', function (e) { if (e.target.id === 'oynatKat') oynatKapat(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') oynatKapat(); });
+
+  document.getElementById('detayBaslat').addEventListener('click', function () {
+    if (!seciliEtkinlik) return;
+    var e = seciliEtkinlik;
+    document.getElementById('detay').close();
+    dqBildir(e.ad + ' açılıyor…');
+    dqEtkinlikIcerik(e.id).then(function (k) {
+      if (!k || !k.icerik) { dqBildir('Etkinlik içeriği bulunamadı.'); return; }
+      if (k.tip === 'drive' || /^https?:\/\//i.test(String(k.icerik).trim())) {
+        window.open(String(k.icerik).trim(), '_blank', 'noopener');
+        return;
+      }
+      document.getElementById('oynatFrame').srcdoc = k.icerik;
+      document.getElementById('oynatKat').classList.add('acik');
+      document.getElementById('oynatKat').setAttribute('aria-hidden', 'false');
+    }).catch(function () {
+      dqBildir('Etkinlik açılamadı. İnterneti kontrol et.');
+    });
+  });
+
+  /* Listeyi sunucudan yükle */
+  dqEtkinlikleriGetir().then(function (liste) {
+    tumu = liste;
+    ciz();
+  }).catch(function () {
+    document.getElementById('sonucNot').textContent = 'Etkinlikler yüklenemedi';
+    document.getElementById('bos').hidden = false;
+    document.getElementById('bos').textContent = 'Etkinlikler yüklenemedi. İnterneti kontrol edip sayfayı yenile.';
   });
 
   ciz();

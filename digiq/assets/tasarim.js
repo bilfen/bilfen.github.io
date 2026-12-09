@@ -1,8 +1,7 @@
 /* ============================================================
    BİLFEN DİGİQUEST — ORTAK BETİK
-   Tema, bildirim, demo veri ve yerel kayıt yardımcıları.
-   Bu dosya statik önizlemedir: sunucuya bağlanmaz, veriyi
-   yalnızca tarayıcının localStorage alanında tutar.
+   Tema, bildirim, sunucu (Supabase) ve yerel kayıt yardımcıları.
+   Aylık kodlar ve etkinlik listesi sunucudan gelir.
    ============================================================ */
 (function () {
   'use strict';
@@ -72,18 +71,64 @@
   /* ---------- Demo etkinlikler ---------- */
   var VARSAYILAN_ETKINLIKLER = [
     { id: 'carkifelek', ad: 'Sınıf Çarkıfeleği', aciklama: 'Tanışma ve oturma planı için animasyonlu isim çarkı.', emoji: '🎡', k1: '#f59e0b', k2: '#ef4444', siniflar: [1, 2, 3, 4, 5, 6, 7], iptler: [2, 3, 4, 5, 6, 7], sure: '10–15 dk', tur: 'Tahta' },
-    { id: 'algoritma', ad: 'Algoritma Macerası', aciklama: 'Adım adım düşünme ve sıralama becerisi.', emoji: '🧭', k1: '#2563eb', k2: '#06b6d4', siniflar: [3, 4, 5, 6, 7], iptler: [3, 4, 5, 6, 7], sure: '20 dk', tur: 'Oyun' },
-    { id: 'klavye', ad: 'Klavye Kahramanı', aciklama: 'Doğru parmak kullanımıyla hızlı yazma yarışı.', emoji: '⌨️', k1: '#7c3aed', k2: '#ec4899', siniflar: [2, 3, 4, 5, 6, 7], iptler: [2, 3, 4, 5, 6, 7], sure: '15 dk', tur: 'Oyun' },
+    { id: 'algoritma', ad: 'Algoritma Macerası', aciklama: 'Adım adım düşünme ve sıralama becerisi.', emoji: '🧭', k1: '#2563eb', k2: '#06b6d4', siniflar: [3, 4, 5, 6, 7], iptler: [3, 4, 5, 6, 7], sure: '20 dk', tur: 'Etkinlik' },
+    { id: 'klavye', ad: 'Klavye Kahramanı', aciklama: 'Doğru parmak kullanımıyla hızlı yazma yarışı.', emoji: '⌨️', k1: '#7c3aed', k2: '#ec4899', siniflar: [2, 3, 4, 5, 6, 7], iptler: [2, 3, 4, 5, 6, 7], sure: '15 dk', tur: 'Etkinlik' },
     { id: 'vatandaslik', ad: 'Dijital Vatandaşlık', aciklama: 'Güvenli internet, gizlilik ve nezaket senaryoları.', emoji: '🛡️', k1: '#0ea5e9', k2: '#2563eb', siniflar: [4, 5, 6, 7], iptler: [4, 5, 6, 7], sure: '25 dk', tur: 'Ders' },
     { id: 'yapayzeka', ad: 'Yapay Zekâ Atölyesi', aciklama: 'Yapay zekâ nedir, nasıl öğrenir? Küçük deneyler.', emoji: '🤖', k1: '#8b5cf6', k2: '#6366f1', siniflar: [5, 6, 7], iptler: [5, 6, 7], sure: '30 dk', tur: 'Atölye' },
-    { id: 'kodblok', ad: 'Kod Blokları', aciklama: 'Blok tabanlı kodlama ile ilk programını yaz.', emoji: '🧩', k1: '#22c55e', k2: '#06b6d4', siniflar: [2, 3, 4, 5], iptler: [2, 3, 4, 5], sure: '20 dk', tur: 'Oyun' },
-    { id: 'eslestirme', ad: 'Donanım Eşleştirme', aciklama: 'Giriş, çıkış ve işlem birimlerini eşleştir.', emoji: '🖥️', k1: '#f97316', k2: '#facc15', siniflar: [3, 4, 5, 6], iptler: [3, 4, 5, 6], sure: '10 dk', tur: 'Oyun' },
-    { id: 'sekiltanima', ad: '3D Şekil Tanıma', aciklama: 'Üç boyutlu şekilleri döndür, tanı ve eşleştir.', emoji: '🧊', k1: '#6366f1', k2: '#0ea5e9', siniflar: [4, 5, 6, 7], iptler: [4, 5, 6, 7], sure: '15 dk', tur: 'Oyun' },
+    { id: 'kodblok', ad: 'Kod Blokları', aciklama: 'Blok tabanlı kodlama ile ilk programını yaz.', emoji: '🧩', k1: '#22c55e', k2: '#06b6d4', siniflar: [2, 3, 4, 5], iptler: [2, 3, 4, 5], sure: '20 dk', tur: 'Etkinlik' },
+    { id: 'eslestirme', ad: 'Donanım Eşleştirme', aciklama: 'Giriş, çıkış ve işlem birimlerini eşleştir.', emoji: '🖥️', k1: '#f97316', k2: '#facc15', siniflar: [3, 4, 5, 6], iptler: [3, 4, 5, 6], sure: '10 dk', tur: 'Etkinlik' },
+    { id: 'sekiltanima', ad: '3D Şekil Tanıma', aciklama: 'Üç boyutlu şekilleri döndür, tanı ve eşleştir.', emoji: '🧊', k1: '#6366f1', k2: '#0ea5e9', siniflar: [4, 5, 6, 7], iptler: [4, 5, 6, 7], sure: '15 dk', tur: 'Etkinlik' },
     { id: 'cizim', ad: 'Dijital Çizim Tahtası', aciklama: 'Serbest çizim, renk ve şekil araçları.', emoji: '🎨', k1: '#ec4899', k2: '#f472b6', siniflar: [1, 2, 3, 4, 5, 6, 7], iptler: [2, 3, 4, 5, 6, 7], sure: '20 dk', tur: 'Atölye' },
     { id: 'bilgi', ad: 'Bilişim Bilgi Yarışması', aciklama: 'Sınıf içi takım yarışması; 20 soru, canlı skor.', emoji: '🏆', k1: '#eab308', k2: '#f97316', siniflar: [5, 6, 7], iptler: [5, 6, 7], sure: '25 dk', tur: 'Yarışma' }
   ];
   window.dqEtkinlikler = function () {
     return dqOku('dqt_etkinlikler', VARSAYILAN_ETKINLIKLER);
+  };
+
+  /* ---------- Sunucudaki gerçek etkinlikler ---------- */
+  /* Onaylı etkinlikler; her kartın kendi ekran görüntüsü (gorsel) vardır. */
+  window.dqEtkinlikleriGetir = function () {
+    var secim = 'id,ad,konu,seviyeler,tip,gorsel,onay_tarihi,acilis,kapanis';
+    var adres = 'https://zvqwhesibqntcnpqoytm.supabase.co/rest/v1/ozel_etkinlik'
+      + '?select=' + secim + '&durum=eq.onaylandi&order=onay_tarihi.desc&limit=300';
+    return fetch(adres, {
+      headers: { apikey: 'sb_publishable_hU6il_Kq9_E_57WqaOT8BA_iLtDPpuM', Authorization: 'Bearer sb_publishable_hU6il_Kq9_E_57WqaOT8BA_iLtDPpuM' }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('Sunucu hatası (' + r.status + ')');
+      return r.json();
+    }).then(function (liste) {
+      return (liste || []).map(function (o) {
+        var sv = [];
+        try { sv = JSON.parse(o.seviyeler || '[]'); } catch (e) {}
+        var siniflar = [], iptler = [], arac = false;
+        sv.forEach(function (t) {
+          if (t === 'arac') arac = true;
+          else if (t.charAt(0) === 's') siniflar.push(parseInt(t.slice(1), 10));
+          else if (t.charAt(0) === 'i') iptler.push(parseInt(t.slice(1), 10));
+        });
+        siniflar.sort(function (a, b) { return a - b; });
+        iptler.sort(function (a, b) { return a - b; });
+        return {
+          id: o.id, ad: o.ad, aciklama: o.konu || 'Etkinlik',
+          emoji: '🧩', k1: '#2563eb', k2: '#7c3aed',
+          siniflar: siniflar, iptler: iptler, arac: arac,
+          sure: '', tur: 'Etkinlik', gorsel: o.gorsel || '',
+          tip: o.tip || 'dosya'
+        };
+      });
+    });
+  };
+
+  /* Etkinliğin çalışır içeriğini getir (başlatma için) */
+  window.dqEtkinlikIcerik = function (id) {
+    var adres = 'https://zvqwhesibqntcnpqoytm.supabase.co/rest/v1/ozel_etkinlik'
+      + '?select=id,tip,icerik,ad&id=eq.' + encodeURIComponent(id) + '&limit=1';
+    return fetch(adres, {
+      headers: { apikey: 'sb_publishable_hU6il_Kq9_E_57WqaOT8BA_iLtDPpuM', Authorization: 'Bearer sb_publishable_hU6il_Kq9_E_57WqaOT8BA_iLtDPpuM' }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('Sunucu hatası (' + r.status + ')');
+      return r.json();
+    }).then(function (l) { return (l && l[0]) || null; });
   };
 
   /* ---------- Demo öğrenciler ---------- */
