@@ -87,36 +87,53 @@
 
   /* ---------- Sunucudaki gerçek etkinlikler ---------- */
   /* Onaylı etkinlikler; her kartın kendi ekran görüntüsü (gorsel) vardır. */
-  window.dqEtkinlikleriGetir = function () {
-    var secim = 'id,ad,konu,seviyeler,tip,gorsel,onay_tarihi,acilis,kapanis';
+  function dqEtkinlikCevir(o) {
+    var sv = [];
+    try { sv = JSON.parse(o.seviyeler || '[]'); } catch (e) {}
+    var siniflar = [], iptler = [], arac = false;
+    sv.forEach(function (t) {
+      if (t === 'arac') arac = true;
+      else if (t.charAt(0) === 's') siniflar.push(parseInt(t.slice(1), 10));
+      else if (t.charAt(0) === 'i') iptler.push(parseInt(t.slice(1), 10));
+    });
+    siniflar.sort(function (a, b) { return a - b; });
+    iptler.sort(function (a, b) { return a - b; });
+    return {
+      id: o.id, ad: o.ad, aciklama: o.konu || 'Etkinlik',
+      emoji: '🧩', k1: '#2563eb', k2: '#7c3aed',
+      siniflar: siniflar, iptler: iptler, arac: arac,
+      sure: '', tur: 'Etkinlik', gorsel: o.gorsel || '',
+      tip: o.tip || 'dosya', durum: o.durum || 'onaylandi',
+      onayTarihi: o.onay_tarihi || ''
+    };
+  }
+
+  function dqEtkinlikOku(sorgu, secim) {
     var adres = 'https://zvqwhesibqntcnpqoytm.supabase.co/rest/v1/ozel_etkinlik'
-      + '?select=' + secim + '&durum=eq.onaylandi&order=onay_tarihi.desc&limit=300';
+      + '?select=' + secim + '&' + sorgu;
     return fetch(adres, {
       headers: { apikey: 'sb_publishable_hU6il_Kq9_E_57WqaOT8BA_iLtDPpuM', Authorization: 'Bearer sb_publishable_hU6il_Kq9_E_57WqaOT8BA_iLtDPpuM' }
     }).then(function (r) {
       if (!r.ok) throw new Error('Sunucu hatası (' + r.status + ')');
       return r.json();
     }).then(function (liste) {
-      return (liste || []).map(function (o) {
-        var sv = [];
-        try { sv = JSON.parse(o.seviyeler || '[]'); } catch (e) {}
-        var siniflar = [], iptler = [], arac = false;
-        sv.forEach(function (t) {
-          if (t === 'arac') arac = true;
-          else if (t.charAt(0) === 's') siniflar.push(parseInt(t.slice(1), 10));
-          else if (t.charAt(0) === 'i') iptler.push(parseInt(t.slice(1), 10));
-        });
-        siniflar.sort(function (a, b) { return a - b; });
-        iptler.sort(function (a, b) { return a - b; });
-        return {
-          id: o.id, ad: o.ad, aciklama: o.konu || 'Etkinlik',
-          emoji: '🧩', k1: '#2563eb', k2: '#7c3aed',
-          siniflar: siniflar, iptler: iptler, arac: arac,
-          sure: '', tur: 'Etkinlik', gorsel: o.gorsel || '',
-          tip: o.tip || 'dosya'
-        };
-      });
+      return (liste || []).map(dqEtkinlikCevir);
     });
+  }
+
+  /* Yalnızca onaylı etkinlikler (öğrenci havuzu) */
+  window.dqEtkinlikleriGetir = function () {
+    var secim = 'id,ad,konu,seviyeler,tip,gorsel,onay_tarihi,acilis,kapanis';
+    return dqEtkinlikOku('durum=eq.onaylandi&order=onay_tarihi.desc&limit=300', secim);
+  };
+
+  /* Havuzdaki tüm kayıtlar: onaylı ve onay bekleyen (öğretmen paneli) */
+  window.dqEtkinliklerTumu = function () {
+    var secim = 'id,ad,konu,seviyeler,tip,gorsel,durum,onay_tarihi,acilis,kapanis';
+    return dqEtkinlikOku('durum=in.(onaylandi,bekliyor)&order=onay_tarihi.desc.nullslast&limit=500', secim)
+      .catch(function () {
+        return dqEtkinlikOku('durum=in.(onaylandi,bekliyor)&order=id.desc&limit=500', secim);
+      });
   };
 
   /* Etkinliğin çalışır içeriğini getir (başlatma için) */

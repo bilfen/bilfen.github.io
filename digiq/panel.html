@@ -10,6 +10,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/tasarim.css?v=3">
+<style>
+  #oynatKat{position:fixed;inset:0;z-index:120;background:rgba(8,12,24,.86);display:none;align-items:center;justify-content:center;padding:16px}
+  #oynatKat.acik{display:flex}
+  #oynatKat .pencere{position:relative;width:min(1100px,100%);height:min(84vh,780px);background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  #oynatKat iframe{width:100%;height:100%;border:0;background:#fff}
+  #oynatKat .kapat{position:absolute;top:-14px;right:-14px;width:42px;height:42px;border-radius:50%;border:0;background:#1e293b;color:#fff;font-size:17px;cursor:pointer;z-index:2}
+  .etkinlik-kart img{pointer-events:none}
+</style>
 </head>
 <body>
 <a class="atla" href="#icerik">İçeriğe atla</a>
@@ -67,7 +75,7 @@
 
       <div class="sekmeler" role="tablist" aria-label="Panel bölümleri">
         <button class="sekme secili" id="sekmeTahta" role="tab" aria-selected="true">🖥️ Tahta Etkinlikleri</button>
-        <button class="sekme" id="sekmeYonetim" role="tab" aria-selected="false">🎮 Etkinlik Yönetimi</button>
+        <button class="sekme" id="sekmeYonetim" role="tab" aria-selected="false">📋 Etkinlik Yönetimi</button>
         <button class="sekme" id="sekmeOlustur" role="tab" aria-selected="false">✍️ Etkinlik Oluştur</button>
         <button class="sekme" id="sekmeOgrenci" role="tab" aria-selected="false">👥 Öğrenciler</button>
         <button class="sekme" id="sekmeKod" role="tab" aria-selected="false">🔑 Aylık Kodlar</button>
@@ -77,9 +85,10 @@
       <div id="tahtaBolum">
         <div class="kart">
           <div class="kart-ust">
-            <h2>Tahtada açılacak etkinlikler</h2>
-            <span class="not">Sınıfında birlikte çöz</span>
+            <h2>Havuzdaki onaylı etkinlikler</h2>
+            <span class="not" id="tahtaNot">Yükleniyor…</span>
           </div>
+          <p style="font-size:.82rem;color:var(--yazi-ince)">Liste öğrenci havuzundaki gerçek etkinliklerden gelir. “Tahtada aç” düğmesi etkinliği bu pencerede başlatır.</p>
           <div class="etkinlik-izgara" id="tahtaListe"></div>
         </div>
       </div>
@@ -88,13 +97,17 @@
       <div id="yonetimBolum" hidden>
         <div class="kart">
           <div class="kart-ust">
-            <h2>Etkinlik durumları</h2>
-            <span class="not" id="yonetimOzet">—</span>
+            <h2>Havuzdaki etkinlikler ve durumları</h2>
+            <span class="not" id="yonetimOzet">Yükleniyor…</span>
           </div>
-          <p style="font-size:.82rem;color:var(--yazi-ince)">Etkinliği kapatınca öğrenciler “kapalı” uyarısı görür. Açtığında yeniden oynanabilir.</p>
+          <p style="font-size:.82rem;color:var(--yazi-ince)">Liste sunucudaki gerçek kayıtları okur. “Onaylandı” etkinlikler öğrenci havuzunda görünür. “Onay bekliyor” etkinlikler onaylanana kadar görünmez.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
+            <button class="btn ikincil kucuk" type="button" id="yonetimYenile">🔄 Listeyi yenile</button>
+            <span class="not" id="yonetimZaman"></span>
+          </div>
           <div class="tablo-kap">
             <table>
-              <thead><tr><th>Etkinlik</th><th>Tür</th><th>Süre</th><th>Durum</th><th>İşlem</th></tr></thead>
+              <thead><tr><th>Etkinlik</th><th>Durum</th><th>Sınıf / IPT</th><th>Kaynak</th><th>Tarih</th></tr></thead>
               <tbody id="yonetimTablo"></tbody>
             </table>
           </div>
@@ -190,9 +203,10 @@
 
         <div class="kart">
           <div class="kart-ust">
-            <h2>Oluşturduğum etkinlikler</h2>
+            <h2>Bu tarayıcıdaki taslaklar</h2>
             <span class="not" id="ozelSayi">0 etkinlik</span>
           </div>
+          <p style="font-size:.82rem;color:var(--yazi-ince)">Taslaklar yalnızca bu tarayıcıda durur. Havuza göndermek için “➕ Etkinlik gönder” sayfasını kullan.</p>
           <div id="ozelListe"></div>
         </div>
       </div>
@@ -275,8 +289,15 @@
   </main>
 </div>
 
+<div id="oynatKat" aria-hidden="true">
+  <div class="pencere">
+    <button class="kapat" id="oynatKapat" title="Kapat" aria-label="Kapat">✕</button>
+    <iframe id="oynatFrame" title="Etkinlik" sandbox="allow-scripts allow-pointer-lock allow-popups allow-modals"></iframe>
+  </div>
+</div>
+
 <div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
-<script src="assets/tasarim.js?v=3"></script>
+<script src="assets/tasarim.js?v=4"></script>
 <script>
 (function () {
   'use strict';
@@ -361,52 +382,137 @@
     });
   });
 
+  /* ---------- Kart, pencere ---------- */
+  function seviyeKisa(e) {
+    var p = [];
+    e.siniflar.forEach(function (n) { p.push(n + '. sınıf'); });
+    e.iptler.forEach(function (n) { p.push(n + ' IPT'); });
+    if (e.arac) p.push('Araç');
+    return p.length ? p.join(' · ') : 'Tüm seviyeler';
+  }
+
+  function seviyeEtiket(e) {
+    if (e.siniflar.length) {
+      return (e.siniflar.length === 7 ? '1–7' : e.siniflar[0] + '–' + e.siniflar[e.siniflar.length - 1]) + '. sınıf';
+    }
+    if (e.iptler.length) return e.iptler[0] + ' IPT';
+    if (e.arac) return 'Araç';
+    return 'Etkinlik';
+  }
+
+  function kapakHtml(e) {
+    var ic = e.gorsel
+      ? '<img src="' + e.gorsel + '" alt="' + dqKacis(e.ad) + ' önizlemesi" loading="lazy">'
+      : '<span class="emoji" aria-hidden="true">' + e.emoji + '</span>';
+    return '<span class="etkinlik-kapak' + (e.gorsel ? ' foto' : '') + '" style="--k1:' + e.k1 + ';--k2:' + e.k2 + '">' +
+      ic + '<span class="rozet seviye">' + dqKacis(seviyeEtiket(e)) + '</span></span>';
+  }
+
+  function oynatKapat() {
+    document.getElementById('oynatKat').classList.remove('acik');
+    document.getElementById('oynatKat').setAttribute('aria-hidden', 'true');
+    document.getElementById('oynatFrame').removeAttribute('srcdoc');
+  }
+  document.getElementById('oynatKapat').addEventListener('click', oynatKapat);
+  document.getElementById('oynatKat').addEventListener('click', function (ev) {
+    if (ev.target.id === 'oynatKat') oynatKapat();
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') oynatKapat(); });
+
+  function etkinlikAc(e) {
+    dqBildir(e.ad + ' açılıyor…');
+    dqEtkinlikIcerik(e.id).then(function (k) {
+      if (!k || !k.icerik) { dqBildir('Etkinlik içeriği bulunamadı.'); return; }
+      var icerik = String(k.icerik).trim();
+      if (k.tip === 'drive' || /^https?:\/\//i.test(icerik)) {
+        window.open(icerik, '_blank', 'noopener');
+        return;
+      }
+      document.getElementById('oynatFrame').srcdoc = k.icerik;
+      document.getElementById('oynatKat').classList.add('acik');
+      document.getElementById('oynatKat').setAttribute('aria-hidden', 'false');
+    }).catch(function () {
+      dqBildir('Etkinlik açılamadı. İnterneti kontrol et.');
+    });
+  }
+
   /* ---------- Tahta etkinlikleri ---------- */
   function cizTahta() {
     var kutu = document.getElementById('tahtaListe');
-    kutu.innerHTML = '';
-    dqEtkinlikler().forEach(function (e) {
-      var b = document.createElement('div');
-      b.className = 'etkinlik-kart';
-      b.innerHTML =
-        '<span class="etkinlik-kapak" style="--k1:' + e.k1 + ';--k2:' + e.k2 + '"><span class="emoji">' + e.emoji + '</span></span>' +
-        '<span class="etkinlik-govde"><h3>' + dqKacis(e.ad) + '</h3><p>' + dqKacis(e.aciklama) + '</p>' +
-        '<span class="etkinlik-alt"><span class="rozet">' + dqKacis(e.sure) + '</span><button class="btn kucuk" type="button">▶ Tahtada aç</button></span></span>';
-      b.querySelector('.btn').addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        dqBildir(e.ad + ' tahtada açılıyor…');
+    kutu.innerHTML = '<p class="not">Etkinlikler yükleniyor…</p>';
+    document.getElementById('tahtaNot').textContent = 'Yükleniyor…';
+    dqEtkinlikleriGetir().then(function (liste) {
+      kutu.innerHTML = '';
+      document.getElementById('tahtaNot').textContent = liste.length + ' etkinlik';
+      if (!liste.length) {
+        kutu.innerHTML = '<div class="bos-durum"><span class="buyuk">🧩</span>Havuzda onaylı etkinlik yok.</div>';
+        return;
+      }
+      liste.slice(0, 12).forEach(function (e) {
+        var b = document.createElement('div');
+        b.className = 'etkinlik-kart';
+        b.innerHTML = kapakHtml(e) +
+          '<span class="etkinlik-govde"><h3>' + dqKacis(e.ad) + '</h3><p>' + dqKacis(e.aciklama) + '</p>' +
+          '<span class="etkinlik-alt"><span class="rozet">' + dqKacis(seviyeKisa(e)) + '</span>' +
+          '<button class="btn kucuk" type="button">▶ Tahtada aç</button></span></span>';
+        b.querySelector('.btn').addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          etkinlikAc(e);
+        });
+        kutu.appendChild(b);
       });
-      kutu.appendChild(b);
+    }).catch(function () {
+      kutu.innerHTML = '<div class="bos-durum">Etkinlikler yüklenemedi. İnterneti kontrol edip yenile.</div>';
+      document.getElementById('tahtaNot').textContent = 'Yüklenemedi';
     });
   }
 
   /* ---------- Yönetim ---------- */
-  function kapaliListe() {
-    return dqOku('dqt_kapali', []);
+  function durumRozet(d) {
+    if (d === 'bekliyor') return '<span class="rozet ipt">⏳ Onay bekliyor</span>';
+    if (d === 'reddedildi') return '<span class="rozet kapali">Reddedildi</span>';
+    return '<span class="rozet tamam">✓ Onaylandı</span>';
   }
+
   function cizYonetim() {
-    var kapali = kapaliListe();
     var govde = document.getElementById('yonetimTablo');
-    var liste = dqEtkinlikler().concat(dqOku('dqt_ozel', []));
-    govde.innerHTML = '';
-    liste.forEach(function (e) {
-      var kap = kapali.indexOf(e.id) !== -1;
-      var tr = document.createElement('tr');
-      tr.innerHTML = '<td><b>' + dqKacis(e.ad) + '</b></td><td>' + dqKacis(e.tur || 'Özel') + '</td><td>' + dqKacis(e.sure || '—') + '</td>' +
-        '<td><span class="rozet ' + (kap ? 'kapali' : 'tamam') + '">' + (kap ? 'Kapalı' : 'Açık') + '</span></td>' +
-        '<td><button type="button" class="btn ' + (kap ? 'yesil' : 'kirmizi') + ' kucuk">' + (kap ? 'Aç' : 'Kapat') + '</button></td>';
-      tr.querySelector('button').addEventListener('click', function () {
-        var k = kapaliListe();
-        var i = k.indexOf(e.id);
-        if (i === -1) k.push(e.id); else k.splice(i, 1);
-        dqYaz('dqt_kapali', k);
-        cizYonetim();
-        dqBildir(e.ad + (i === -1 ? ' kapatıldı.' : ' açıldı.'));
+    govde.innerHTML = '<tr><td colspan="5">Etkinlikler yükleniyor…</td></tr>';
+    document.getElementById('yonetimOzet').textContent = 'Yükleniyor…';
+    return dqEtkinliklerTumu().then(function (liste) {
+      liste.sort(function (a, b) {
+        if ((a.durum === 'bekliyor') !== (b.durum === 'bekliyor')) return a.durum === 'bekliyor' ? -1 : 1;
+        return String(b.onayTarihi).localeCompare(String(a.onayTarihi));
       });
-      govde.appendChild(tr);
+      var onayli = liste.filter(function (e) { return e.durum === 'onaylandi'; }).length;
+      document.getElementById('yonetimOzet').textContent =
+        liste.length + ' etkinlik · ' + onayli + ' onaylı · ' + (liste.length - onayli) + ' onay bekliyor';
+      document.getElementById('yonetimZaman').textContent =
+        'Son yenileme: ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      govde.innerHTML = '';
+      if (!liste.length) {
+        govde.innerHTML = '<tr><td colspan="5">Havuzda kayıt yok.</td></tr>';
+        return;
+      }
+      liste.forEach(function (e) {
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td><b>' + dqKacis(e.ad) + '</b><div style="font-size:.76rem;color:var(--yazi-ince)">' + dqKacis(e.aciklama) + '</div></td>' +
+          '<td>' + durumRozet(e.durum) + '</td>' +
+          '<td>' + dqKacis(seviyeKisa(e)) + '</td>' +
+          '<td>' + dqKacis(e.tip === 'drive' ? 'Bağlantı' : (e.tip === 'kod' ? 'Kod' : 'Dosya')) + '</td>' +
+          '<td>' + (e.onayTarihi ? dqTarih(e.onayTarihi) : '—') + '</td>';
+        govde.appendChild(tr);
+      });
+    }).catch(function () {
+      govde.innerHTML = '<tr><td colspan="5">Etkinlikler alınamadı. İnterneti kontrol edip yenile.</td></tr>';
+      document.getElementById('yonetimOzet').textContent = 'Yüklenemedi';
     });
-    document.getElementById('yonetimOzet').textContent = (liste.length - kapali.length) + ' açık · ' + kapali.length + ' kapalı';
   }
+
+  document.getElementById('yonetimYenile').addEventListener('click', function () {
+    cizYonetim();
+    cizTahta();
+    dqBildir('Etkinlik listesi yenilendi.');
+  });
 
   /* ---------- Etkinlik oluştur ---------- */
   document.getElementById('olusturForm').addEventListener('submit', function (e) {
