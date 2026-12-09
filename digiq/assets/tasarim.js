@@ -210,13 +210,17 @@
   };
 
   /* ---------- Öğretmen şifresi ---------- */
-  var PANEL_SIFRE_HASH = '6ec5c73f941796fd92a9735334817f9e42ebaceefde3ba7627c3289e2439ddcc';
+  /* Yeni şifre (bilfen2026) ve eski panel şifresi (Ag2135) kabul edilir. */
+  var PANEL_SIFRE_HASHLARI = [
+    '6ec5c73f941796fd92a9735334817f9e42ebaceefde3ba7627c3289e2439ddcc',
+    'b39cd8702df9e42b73643121c5ce5be132605ea7a0110914332a8d1ea5ea86fe'
+  ];
   window.dqSifreDogrula = function (sifre) {
     if (!window.crypto || !window.crypto.subtle) return Promise.resolve(false);
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(sifre))).then(function (buf) {
       var b = new Uint8Array(buf), h = '', i;
       for (i = 0; i < b.length; i++) h += ('0' + b[i].toString(16)).slice(-2);
-      return h === PANEL_SIFRE_HASH;
+      return PANEL_SIFRE_HASHLARI.indexOf(h) !== -1;
     }).catch(function () { return false; });
   };
 

@@ -50,9 +50,9 @@
 
         <form id="girisForm" novalidate>
           <label class="alan">
-            <span>Okul e-postası</span>
-            <input class="girdi" id="eposta" type="email" autocomplete="username" placeholder="ad.soyad@bilfen.k12.tr">
-            <small class="hata-metin" id="epostaHata"></small>
+            <span>Kullanıcı adı</span>
+            <input class="girdi" id="kullanici" type="text" autocomplete="username" placeholder="admin">
+            <small class="hata-metin" id="kullaniciHata"></small>
           </label>
           <label class="alan">
             <span>Şifre</span>
@@ -297,7 +297,7 @@
 </div>
 
 <div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
-<script src="assets/tasarim.js?v=4"></script>
+<script src="assets/tasarim.js?v=5"></script>
 <script>
 (function () {
   'use strict';
@@ -329,14 +329,14 @@
   var girisForm = document.getElementById('girisForm');
   girisForm.addEventListener('submit', function (e) {
     e.preventDefault();
-    var ep = document.getElementById('eposta').value.trim();
+    var ep = document.getElementById('kullanici').value.trim();
     var sif = document.getElementById('sifre').value;
     var hata = document.getElementById('girisHata');
     hata.hidden = true;
-    alanHata('epostaHata', '');
+    alanHata('kullaniciHata', '');
     alanHata('sifreHata', '');
     var gecerli = true;
-    if (!ep || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ep)) { alanHata('epostaHata', 'Geçerli bir e-posta yaz.'); gecerli = false; }
+    if (!ep) { alanHata('kullaniciHata', 'Kullanıcı adı yaz.'); gecerli = false; }
     if (!sif) { alanHata('sifreHata', 'Şifre yaz.'); gecerli = false; }
     if (!gecerli) { hata.hidden = false; hata.textContent = 'Giriş yapılamadı. Alanları kontrol et.'; return; }
     var btn = girisForm.querySelector('button[type="submit"]');
@@ -350,7 +350,7 @@
         document.getElementById('sifre').value = '';
         return;
       }
-      oturum = { ad: ep.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, function (h) { return h.toUpperCase(); }), eposta: ep };
+      oturum = { ad: ep.replace(/[._-]+/g, ' ').replace(/\b\w/g, function (h) { return h.toUpperCase(); }), kullanici: ep };
       dqOturumYaz(oturum.ad);
       oturum = dqOturum();
       dqBildir('Giriş başarılı. Panele hoş geldin.');
