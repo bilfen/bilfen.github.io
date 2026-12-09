@@ -78,7 +78,7 @@
         <button class="sekme" id="sekmeYonetim" role="tab" aria-selected="false">📋 Etkinlik Yönetimi</button>
         <button class="sekme" id="sekmeOlustur" role="tab" aria-selected="false">✍️ Etkinlik Oluştur</button>
         <button class="sekme" id="sekmeOgrenci" role="tab" aria-selected="false">👥 Öğrenciler</button>
-        <button class="sekme" id="sekmeKod" role="tab" aria-selected="false">🔑 Aylık Kodlar</button>
+        <button class="sekme" id="sekmeKod" role="tab" aria-selected="false">🔑 Giriş Kodları</button>
       </div>
 
       <!-- Tahta -->
@@ -263,12 +263,12 @@
       <div id="kodBolum" hidden>
         <div class="kart">
           <div class="kart-ust">
-            <h2>Aylık erişim kodları</h2>
-            <span class="not">Aralık 2026</span>
+            <h2>Giriş kodları</h2>
+            <span class="not">Sabit kod</span>
           </div>
-          <p style="font-size:.82rem;color:var(--yazi-ince)">Her sınıf ve IPT kategorisi için 4 haneli kod. Kodları yenilediğinde eski kodlar geçersiz olur ve öğrencilere yeni kod duyurulur.</p>
+          <p style="font-size:.82rem;color:var(--yazi-ince)">Her sınıf ve IPT kategorisi için 4 haneli kod. Kodlar her ay değişmez. Yalnız “Kodları değiştir”e bastığında hepsi yenilenir; eski kodlar geçersiz olur.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-            <button class="btn yesil" type="button" id="kodYenile">🔄 Kodları yenile</button>
+            <button class="btn yesil" type="button" id="kodYenile">✏️ Kodları değiştir</button>
             <button class="btn ikincil" type="button" id="kodYazdir">🖨️ Yazdır</button>
           </div>
           <div class="tablo-kap">
@@ -297,7 +297,7 @@
 </div>
 
 <div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
-<script src="assets/tasarim.js?v=7"></script>
+<script src="assets/tasarim.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -660,12 +660,12 @@
     if (!confirm('Tüm kodlar değişecek. Eski kodlar geçersiz olacak. Devam edilsin mi?')) return;
     var btn = this;
     btn.disabled = true;
-    dqKodlariYenile().then(function () {
+    dqKodlariDegistir().then(function () {
       return cizKod();
     }).then(function () {
-      dqBildir('13 seviyenin kodu yenilendi. Öğrencilere yeni kodları duyur.');
+      dqBildir('13 seviyenin kodu değişti. Öğrencilere yeni kodları duyur.');
     }).catch(function () {
-      dqBildir('Kodlar yenilenemedi. İnterneti kontrol et.');
+      dqBildir('Kodlar değiştirilemedi. İnterneti kontrol et.');
     }).then(function () { btn.disabled = false; });
   });
   document.getElementById('kodYazdir').addEventListener('click', function () { window.print(); });

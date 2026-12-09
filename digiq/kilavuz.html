@@ -63,7 +63,7 @@
         <a href="#baslat">3. Etkinliği başlatma</a>
         <a href="#ekle">4. Etkinlik ekleme</a>
         <a href="#panel">5. Öğretmen paneli</a>
-        <a href="#kodlar">6. Aylık kodlar</a>
+        <a href="#kodlar">6. Giriş kodları</a>
         <a href="#sss">Sık sorulan sorular</a>
       </aside>
 
@@ -72,7 +72,7 @@
           <h2>🎓 1. Kodla giriş</h2>
           <p>Kapı sayfası <b>index.html</b> adresindedir. Öğrenci hesap açmaz; iki bilgi yeterlidir.</p>
           <div class="adim-kutu"><span class="simge">🏫</span><div><b>Sınıfını seç.</b> Sınıf kartlarından birine dokun. IPT dersi varsa sınıf yerine <b>IPT kategorisini</b> seç. İki seçimden biri yeterlidir; birini seçince diğeri temizlenir.</div></div>
-          <div class="adim-kutu"><span class="simge">🔑</span><div><b>Aylık kodu gir.</b> Kod 4 hanelidir. Öğretmen panelindeki “Aylık Kodlar” bölümünden alınır. Kod her ay değişir.</div></div>
+          <div class="adim-kutu"><span class="simge">🔑</span><div><b>Giriş kodunu gir.</b> Kod 4 hanelidir. Öğretmen panelindeki “Giriş Kodları” bölümünden alınır. Kod her ay değişmez.</div></div>
           <div class="adim-kutu"><span class="simge">🚀</span><div><b>“Etkinliklere geç”e bas.</b> Kod sunucuda doğrulanır. Kod doğruysa havuz açılır ve giriş 6 saat geçerli olur.</div></div>
           <p style="margin-top:10px;font-size:.8rem;color:var(--yazi-ince)">🔒 Ad, e-posta ve şifre istenmez. Öğrenci verisi saklanmaz. Seçim yapmadan gönderirsen “Devam etmek için sınıfını veya IPT kategorini seç.” uyarısı çıkar. Yanlış kodda “Kod hatalı” uyarısı çıkar.</p>
         </section>
@@ -126,20 +126,20 @@
             <li><b>Etkinlik Yönetimi:</b> sunucudaki tüm kayıtlar. Durum rozeti “✓ Onaylandı” ya da “⏳ Onay bekliyor” yazar. Onay bekleyen kayıtlar listenin başında durur. “🔄 Listeyi yenile” ile listeyi güncelle.</li>
             <li><b>Etkinlik Oluştur:</b> bu tarayıcıda taslak tutar. Havuza göndermek için “➕ Etkinlik gönder” sayfasını kullan.</li>
             <li><b>Öğrenciler:</b> sınıf listesini yönet.</li>
-            <li><b>Aylık Kodlar:</b> 13 seviyenin kodunu gör ve yenile.</li>
+            <li><b>Giriş Kodları:</b> 13 seviyenin kodunu gör. “✏️ Kodları değiştir”e basınca hepsi yenilenir.</li>
           </ul>
           <p style="margin-top:8px;font-size:.8rem;color:var(--yazi-ince)">Üst çubuktaki “➕ Etkinlik gönder” bağlantısı etkinlik ekle sayfasını açar.</p>
         </section>
 
         <section class="kart bolum" id="kodlar">
-          <h2>🔑 6. Aylık kodlar</h2>
-          <p>Her sınıf (1–7) ve her IPT kategorisi (2–7) için bir kod üretilir. “Kodları yenile”ye bastığında tüm kodlar değişir; eski kodlar geçersiz olur. Yeni kodları öğrencilere duyur.</p>
+          <h2>🔑 6. Giriş kodları</h2>
+          <p>Her sınıf (1–7) ve her IPT kategorisi (2–7) için 4 haneli bir kod vardır. Kodlar sabittir; her ay değişmez. “✏️ Kodları değiştir”e bastığında tüm kodlar değişir; eski kodlar geçersiz olur. Yeni kodları öğrencilere duyur.</p>
           <p style="margin-top:6px">Kodlar yalnızca öğretmen panelinde görünür. Doğrulama sunucuda yapılır; öğrenciye kod listesi açılmaz.</p>
         </section>
 
         <section class="kart bolum" id="sss">
           <h2>❓ Sık sorulan sorular</h2>
-          <details class="sss"><summary>Kodu unuttum, ne yapmalıyım?</summary><p>Öğretmenine sor. Kod her ay değişir ve panelde görünür.</p></details>
+          <details class="sss"><summary>Kodu unuttum, ne yapmalıyım?</summary><p>Öğretmenine sor. Kod panelde görünür. Kod her ay değişmez; yalnız öğretmen “Kodları değiştir”e basınca yenilenir.</p></details>
           <details class="sss"><summary>Sınıf mı IPT mi seçmeliyim?</summary><p>İkisinden biri yeterlidir. IPT dersine giriyorsan IPT kategorisini seç. Birini seçince diğeri temizlenir; ikisini birden seçemezsin.</p></details>
           <details class="sss"><summary>Kodla girişte neden sınıf değişmiyor?</summary><p>Kodla giriş yapıldığında öğrenci yalnız kendi seviyesini görür. Sınıf değiştirmek için kapıya dönüp yeniden giriş yap.</p></details>
           <details class="sss"><summary>Kartta görsel görünmüyor, ne yapmalıyım?</summary><p>Görsel etkinlik kaydından gelir. Görsel yoksa kart renkli kapak gösterir. Görseli eksik etkinliği “➕ Etkinlik gönder” sayfasından yeniden gönder.</p></details>
@@ -155,7 +155,7 @@
     </div>
   </main>
 </div>
-<script src="assets/tasarim.js?v=7"></script>
+<script src="assets/tasarim.js?v=8"></script>
 <script>
   if (!dqOturum()) { window.location.replace('panel.html'); }
 </script>

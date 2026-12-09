@@ -1,7 +1,7 @@
 /* ============================================================
    BİLFEN DİGİQUEST — ORTAK BETİK
    Tema, bildirim, sunucu (Supabase) ve yerel kayıt yardımcıları.
-   Aylık kodlar ve etkinlik listesi sunucudan gelir.
+   Giriş kodları ve etkinlik listesi sunucudan gelir.
    ============================================================ */
 (function () {
   'use strict';
@@ -184,30 +184,61 @@
     });
   };
 
-  /* ---------- Aylık kod doğrulama (sunucuda) ---------- */
-  window.dqKodDogrula = function (seviyeKod, girilen) {
-    return dqRpc('kod_dogrula', { p_seviye: seviyeKod, p_kod: String(girilen).trim() }).then(function (sonuc) {
-      if (String(sonuc) !== String(seviyeKod)) {
-        return { ok: false, mesaj: 'Kod hatalı. Öğretmeninden güncel aylık kodu iste.' };
-      }
-      return dqRpc('kod_sure_bilgisi', { p_seviye: seviyeKod }).then(function (bilgi) {
-        if (bilgi && bilgi.gecerli === false) return { ok: false, mesaj: 'Bu kodun süresi doldu. Öğretmeninden yeni kodu iste.' };
-        return { ok: true };
-      }).catch(function () { return { ok: true }; });
-    }).catch(function () {
-      return { ok: false, mesaj: 'Kod sunucusuna ulaşılamadı. İnterneti kontrol edip tekrar dene.' };
-    });
+  /* ---------- Giriş kodları ----------
+     Kodlar sabittir; her ay değişmez. Yalnız paneldeki "Kodları değiştir"
+     düğmesi yeni kod üretir ve sunucudaki ayar kaydına yazar. */
+  var KOD_VARSAYILAN = {
+    s1: '5574', s2: '5958', s3: '4595', s4: '8343', s5: '2004', s6: '5038', s7: '1480',
+    i2: '3423', i3: '2234', i4: '1837', i5: '7513', i6: '7526', i7: '2215'
   };
-  window.dqAylikKodlar = function () {
-    return dqRpc('kodlari_oku', {}).then(function (liste) {
-      var m = {};
-      (liste || []).forEach(function (k) { m[k.seviye] = k.kod; });
+  var KOD_ANAHTAR = 'dqt_kodlar';
+
+  window.dqGirisKodlari = function () {
+    return fetch(SUNUCU.url + '/rest/v1/ayar?anahtar=eq.giris_kodlari&select=deger', {
+      headers: { apikey: SUNUCU.anon, Authorization: 'Bearer ' + SUNUCU.anon }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('Sunucu hatası (' + r.status + ')');
+      return r.json();
+    }).then(function (l) {
+      var m = null;
+      try { m = JSON.parse((l && l[0] && l[0].deger) || 'null'); } catch (e) {}
+      if (!m || !m.s1) m = dqOku(KOD_ANAHTAR, KOD_VARSAYILAN);
+      dqYaz(KOD_ANAHTAR, m);
       return m;
+    }).catch(function () {
+      return dqOku(KOD_ANAHTAR, KOD_VARSAYILAN);
     });
   };
-  window.dqKodlariYenile = function () {
-    return dqRpc('kodlari_yenile_tumu', {});
+  window.dqAylikKodlar = window.dqGirisKodlari;
+
+  window.dqKodDogrula = function (seviyeKod, girilen) {
+    return window.dqGirisKodlari().then(function (m) {
+      var beklenen = m[seviyeKod];
+      if (!beklenen) return { ok: false, mesaj: 'Bu seviye için kod tanımlı değil. Öğretmenine haber ver.' };
+      if (String(girilen).trim() !== String(beklenen)) return { ok: false, mesaj: 'Kod hatalı. Öğretmeninden güncel kodu iste.' };
+      return { ok: true };
+    });
   };
+
+  window.dqKodlariDegistir = function () {
+    var yeni = {};
+    Object.keys(KOD_VARSAYILAN).forEach(function (k) {
+      yeni[k] = String(Math.floor(1000 + Math.random() * 9000));
+    });
+    return fetch(SUNUCU.url + '/rest/v1/ayar?on_conflict=anahtar', {
+      method: 'POST',
+      headers: {
+        apikey: SUNUCU.anon, Authorization: 'Bearer ' + SUNUCU.anon,
+        'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation'
+      },
+      body: JSON.stringify([{ anahtar: 'giris_kodlari', deger: JSON.stringify(yeni) }])
+    }).then(function (r) {
+      if (!r.ok) throw new Error('Sunucu hatası (' + r.status + ')');
+      dqYaz(KOD_ANAHTAR, yeni);
+      return yeni;
+    });
+  };
+  window.dqKodlariYenile = window.dqKodlariDegistir;
 
   /* ---------- Öğretmen şifresi ---------- */
   /* Yalnız eski panel şifresi (Ag2135) geçerli. Giriş yalnız 'admin' kullanıcısı ile yapılır. */

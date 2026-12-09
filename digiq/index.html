@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Bilfen DigiQuest — öğrenci giriş kapısı. Sınıfını seç, öğretmeninin paylaştığı aylık kodu gir, etkinliklere geç.">
+<meta name="description" content="Bilfen DigiQuest — öğrenci giriş kapısı. Sınıfını seç, öğretmeninin paylaştığı giriş kodunu gir, etkinliklere geç.">
 <meta name="theme-color" content="#eef5ff">
 <title>Bilfen DigiQuest — Giriş</title>
 <link rel="icon" type="image/png" sizes="64x64" href="assets/web/favicon-64.png">
@@ -223,7 +223,7 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
     <p class="kapi-rozet">KEŞFET · DÜŞÜN · DENEYİMLE · ÖĞREN</p>
     <h1 id="kapiBaslik">Bilfen <span>DigiQuest</span></h1>
     <p class="alt-metin">Bilişim Teknolojileri Etkileşimli Öğrenme Platformu</p>
-    <p class="yonerge">Etkinliklere girmek için önce <b>sınıfını veya IPT kategorini seç</b>, sonra öğretmeninin verdiği <b>aylık kodu</b> gir.</p>
+    <p class="yonerge">Etkinliklere girmek için önce <b>sınıfını veya IPT kategorini seç</b>, sonra öğretmeninin verdiği <b>giriş kodunu</b> gir.</p>
 
     <form id="girisForm" novalidate>
       <section class="adim" aria-labelledby="baslikSinif">
@@ -259,7 +259,7 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
 
       <section class="adim" aria-labelledby="baslikKod">
         <div class="adim-bas">
-          <h2 id="baslikKod">Aylık kodunu gir</h2>
+          <h2 id="baslikKod">Giriş kodunu gir</h2>
           <span class="adim-not">Kodu öğretmeninden alabilirsin</span>
         </div>
         <div class="kod-satir">
@@ -269,12 +269,12 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
             <span class="kod-kutu bos" aria-hidden="true"></span>
             <span class="kod-kutu bos" aria-hidden="true"></span>
             <span class="kod-kutu bos" aria-hidden="true"></span>
-            <input class="kod-girdi" id="kod" name="kod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" aria-label="Aylık kod, 4 hane" aria-describedby="kodYardim">
+            <input class="kod-girdi" id="kod" name="kod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" aria-label="Giriş kodu, 4 hane" aria-describedby="kodYardim">
           </div>
           <button class="btn btn-gec" id="devam" type="submit">Etkinliklere geç <span aria-hidden="true">→</span></button>
         </div>
         <p class="uyari hata" id="hata" role="alert" hidden></p>
-        <span id="kodYardim" hidden>Aylık kod 4 hanelidir ve her ay değişir.</span>
+        <span id="kodYardim" hidden>Giriş kodu 4 hanelidir. Kod değişirse öğretmenin duyurur.</span>
       </section>
     </form>
 
@@ -296,7 +296,7 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
     <p>Üç adımda etkinlik havuzuna ulaşabilirsin.</p>
     <ol style="margin:0 0 4px 18px;display:grid;gap:9px;font-size:.9rem;color:var(--murekkep-2)">
       <li>Sınıfını veya IPT kategorini seç.</li>
-      <li>Öğretmeninin paylaştığı aylık kodu yaz.</li>
+      <li>Öğretmeninin paylaştığı giriş kodunu yaz.</li>
       <li>“Etkinliklere geç” düğmesine dokun.</li>
     </ol>
     <button type="button" class="dialog-kapat" id="yardimKapat">Anladım</button>
@@ -304,7 +304,7 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
 </dialog>
 
 <div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
-<script src="assets/tasarim.js?v=4"></script>
+<script src="assets/tasarim.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -370,7 +370,7 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
     }
     var v = kod.value.replace(/\D/g, '');
     if (v.length !== 4) {
-      hataGoster('Aylık kodunu yaz. Kod 4 hanelidir; gerekirse öğretmeninden güncel kodu iste.');
+      hataGoster('Giriş kodunu yaz. Kod 4 hanelidir; gerekirse öğretmeninden kodu iste.');
       kod.focus();
       return;
     }
