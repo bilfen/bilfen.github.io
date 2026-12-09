@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="tr" data-tema="acik">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Bilfen DigiQuest — öğrenci giriş kapısı tasarım önizlemesi. Sınıfını seç, öğretmeninin paylaştığı aylık kodu gir, etkinliklere geç.">
+<meta name="theme-color" content="#eef5ff">
+<title>Bilfen DigiQuest — Giriş kapısı tasarım önizlemesi</title>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/web/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/web/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+
+<!-- ============================================================
+     BİLFEN DİGİQUEST — GİRİŞ KAPISI TASARIM ÖNİZLEMESİ
+     Canlı sitedeki kapı akışıyla birebir aynı adımlar:
+       1) Sınıf (1–7) + IPT kategorisi (2–7, isteğe bağlı)
+       2) Öğretmenin paylaştığı 4 haneli aylık kod
+     Bu dosya statiktir: kod doğrulaması yapmaz, canlı sisteme
+     bağlanmaz. Üretime aktarırken assets/web/ altındaki optimize
+     görselleri ve aşağıdaki tasarım değişkenlerini kullanın.
+     ============================================================ -->
+
+<style>
+/* ---------- 1) Tasarım değişkenleri ---------- */
+:root{
+  --lacivert:#0f1f4b;
+  --lacivert-2:#16307a;
+  --mavi:#2563eb;
+  --mavi-koyu:#1d4ed8;
+  --turkuaz:#06b6d4;
+  --mor:#7c3aed;
+  --sari:#facc15;
+  --pembe:#ec4899;
+
+  --zemin-1:#f7fbff;
+  --zemin-2:#eaf3ff;
+  --zemin-3:#fdf8ec;
+  --yuzey:rgba(255,255,255,.94);
+  --yuzey-duz:#ffffff;
+  --yuzey-yumusak:#f5f8ff;
+  --murekkep:#0f172a;
+  --murekkep-2:#334155;
+  --yazi-ince:#5b6b85;
+  --cizgi:#e2e8f0;
+  --cizgi-2:#dbe3f0;
+
+  --hata:#b91c1c;
+  --hata-zemin:#fee2e2;
+  --hata-cizgi:#fecaca;
+  --basari:#15803d;
+
+  --font-govde:'Nunito','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --font-baslik:'Baloo 2','Nunito','Segoe UI',system-ui,sans-serif;
+
+  --r-kart:32px;
+  --r-blok:20px;
+  --r-oge:14px;
+  --golge-kart:0 26px 64px rgba(30,64,175,.16), 0 4px 14px rgba(30,64,175,.07), 0 0 0 8px rgba(255,255,255,.38);
+  --golge-yumusak:0 8px 20px rgba(15,23,42,.09);
+  --gecis:.2s cubic-bezier(.4,0,.2,1);
+  --gecis-yay:.34s cubic-bezier(.34,1.4,.44,1);
+
+  --kart-en:min(780px, 100%);
+  --kart-yari:390px;
+  --karakter-yuk:clamp(340px, 66vh, 660px);
+}
+
+/* Koyu tema — canlı sitedeki html[data-tema="koyu"] ile aynı mantık */
+html[data-tema="koyu"]{
+  --zemin-1:#070d1a;
+  --zemin-2:#0c1526;
+  --zemin-3:#101a2e;
+  --yuzey:rgba(18,27,45,.94);
+  --yuzey-duz:#121b2d;
+  --yuzey-yumusak:#16203a;
+  --murekkep:#e8eefc;
+  --murekkep-2:#c6d2ea;
+  --yazi-ince:#93a4c2;
+  --cizgi:#243149;
+  --cizgi-2:#2b3b58;
+  --golge-kart:0 30px 70px rgba(0,0,0,.5), 0 0 0 8px rgba(255,255,255,.04);
+  --golge-yumusak:0 10px 24px rgba(0,0,0,.35);
+}
+
+/* ---------- 2) Taban ---------- */
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font-govde);
+  color:var(--murekkep);
+  background:var(--zemin-2);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  min-height:100vh; min-height:100svh;
+}
+img{display:block;max-width:100%}
+:focus-visible{outline:3px solid rgba(37,99,235,.5);outline-offset:3px;border-radius:10px}
+html[data-tema="koyu"] :focus-visible{outline-color:rgba(125,211,252,.75)}
+h1,h2{font-family:var(--font-baslik);line-height:1.12;letter-spacing:-.02em}
+.atla{
+  position:absolute;left:-9999px;top:6px;z-index:100;
+  background:var(--lacivert);color:#fff;font-weight:800;font-size:.85rem;
+  padding:10px 16px;border-radius:0 0 12px 0;text-decoration:none;
+}
+.atla:focus{left:0}
+
+/* ---------- 3) Sahne ---------- */
+.sahne{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:100vh; min-height:100svh;
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(12px,2.2vw,24px) clamp(12px,3vw,40px) clamp(14px,2.2vw,26px);
+  background:
+    radial-gradient(circle at 8% 6%, rgba(125,211,252,.55), transparent 34%),
+    radial-gradient(circle at 94% 10%, rgba(253,224,71,.34), transparent 30%),
+    radial-gradient(circle at 86% 92%, rgba(167,139,250,.3), transparent 34%),
+    linear-gradient(140deg, var(--zemin-1) 0%, var(--zemin-2) 46%, var(--zemin-3) 100%);
+}
+/* İnce noktalı zemin + uzun devre izleri (dekoratif, çok düşük kontrast) */
+.sahne::before{
+  content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background-image:radial-gradient(rgba(37,99,235,.075) 1px, transparent 1.4px);
+  background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 42%, #000 26%, transparent 76%);
+          mask-image:radial-gradient(ellipse at 50% 42%, #000 26%, transparent 76%);
+}
+html[data-tema="koyu"] .sahne::before{background-image:radial-gradient(rgba(148,197,255,.1) 1px, transparent 1.4px)}
+.sahne::after{
+  content:'';position:absolute;z-index:-1;pointer-events:none;
+  width:min(52vw,560px);aspect-ratio:1;border-radius:50%;
+  right:-8vw;top:-14vh;
+  background:radial-gradient(circle at 34% 34%, rgba(124,58,237,.22), rgba(236,72,153,.1) 46%, transparent 68%);
+  filter:blur(16px);
+}
+
+/* ---------- 4) Üst bar ---------- */
+.ust-bar{
+  position:absolute;inset:clamp(12px,2.2vw,22px) clamp(12px,2.6vw,30px) auto;
+  z-index:4;
+  display:flex;align-items:center;gap:10px;
+}
+.yardim-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid rgba(37,99,235,.18);
+  background:rgba(255,255,255,.82);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  color:var(--lacivert-2);font:inherit;font-size:.82rem;font-weight:800;
+  padding:9px 15px;border-radius:999px;cursor:pointer;
+  box-shadow:0 4px 12px rgba(15,31,75,.07);
+  transition:transform var(--gecis), box-shadow var(--gecis), background var(--gecis);
+}
+.yardim-pill:hover{transform:translateY(-1px);background:#fff;box-shadow:0 8px 18px rgba(15,31,75,.12)}
+.yardim-pill span[aria-hidden]{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--mavi);color:#fff;font-size:.72rem;font-weight:800}
+html[data-tema="koyu"] .yardim-pill{background:rgba(23,34,56,.85);border-color:rgba(125,211,252,.22);color:#dbeafe}
+
+.ust-sag{margin-left:auto;display:flex;align-items:center;gap:10px}
+.marka{
+  display:block;padding:9px 16px;border-radius:16px;
+  background:rgba(255,255,255,.92);
+  box-shadow:0 6px 18px rgba(15,31,75,.12), inset 0 0 0 1px rgba(15,31,75,.05);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.marka img{height:30px;width:auto}
+html[data-tema="koyu"] .marka{background:rgba(255,255,255,.94)}
+.tema-btn{
+  width:38px;height:38px;display:grid;place-items:center;
+  border:1px solid rgba(37,99,235,.18);border-radius:12px;cursor:pointer;
+  background:rgba(255,255,255,.82);color:var(--lacivert-2);font-size:1rem;
+  transition:transform var(--gecis), background var(--gecis);
+}
+.tema-btn:hover{transform:translateY(-1px);background:#fff}
+html[data-tema="koyu"] .tema-btn{background:rgba(23,34,56,.85);border-color:rgba(125,211,252,.22);color:#e0f2fe}
+
+/* ---------- 5) Öğrenci karakterleri ---------- */
+/* Kartın iki yanına, omuzları kartın kenarının altına girecek şekilde yerleşir */
+.karakter{
+  position:absolute;bottom:0;z-index:1;
+  height:var(--karakter-yuk);width:auto;
+  pointer-events:none;user-select:none;
+  filter:drop-shadow(0 18px 26px rgba(15,31,75,.14));
+  -webkit-mask-image:linear-gradient(#000 90%, transparent 100%);
+          mask-image:linear-gradient(#000 90%, transparent 100%);
+}
+.karakter-sol{left:50%;transform:translateX(calc(-1 * var(--kart-yari) - 100% + 46px))}
+.karakter-sag{left:50%;transform:translateX(calc(var(--kart-yari) - 46px))}
+
+/* ---------- 6) Kapı kartı ---------- */
+.kapi-kart{
+  position:relative;z-index:3;
+  width:var(--kart-en);
+  margin:auto;
+  background:var(--yuzey);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.9);
+  border-radius:var(--r-kart);
+  box-shadow:var(--golge-kart);
+  padding:clamp(20px,2.8vw,30px) clamp(16px,3.2vw,40px) clamp(18px,2.4vw,24px);
+  text-align:center;
+  overflow:hidden;
+  animation:kartGel .5s cubic-bezier(.22,1.2,.36,1) both;
+}
+html[data-tema="koyu"] .kapi-kart{border-color:rgba(255,255,255,.09)}
+.kapi-kart::before{
+  content:'';position:absolute;inset:0 0 auto;height:6px;
+  background:linear-gradient(90deg,#2563eb,#7c3aed,#ec4899,#f59e0b,#2563eb);
+  background-size:220% 100%;
+  animation:serit 8s linear infinite;
+}
+@keyframes serit{from{background-position:0% 50%}to{background-position:-220% 50%}}
+@keyframes kartGel{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+
+.rozet{
+  display:inline-flex;align-items:center;gap:8px;
+  margin:0 auto 6px;
+  background:linear-gradient(180deg,#eef4ff,#e5efff);
+  border:1px solid #dbe6ff;
+  color:var(--lacivert-2);
+  font-size:.66rem;font-weight:800;letter-spacing:.17em;
+  padding:6px 14px;border-radius:999px;
+  white-space:nowrap;
+}
+.rozet::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--mavi);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+html[data-tema="koyu"] .rozet{background:rgba(37,99,235,.16);border-color:rgba(96,165,250,.28);color:#bfdbfe}
+
+/* Mobilde yüzler kaybolmasın: portre kırpımları (bilgisayarda gizli) */
+.portre-ikili{display:none}
+
+.kapi-kart h1{
+  font-size:clamp(1.65rem,3.2vw,2.15rem);
+  font-weight:800;letter-spacing:-.035em;
+  color:var(--lacivert);
+}
+.kapi-kart h1 span{
+  background:linear-gradient(96deg,var(--mavi) 10%,var(--mor) 88%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+html[data-tema="koyu"] .kapi-kart h1{color:#eaf2ff}
+html[data-tema="koyu"] .kapi-kart h1 span{background:linear-gradient(96deg,#7dd3fc,#c4b5fd 80%);-webkit-background-clip:text;background-clip:text}
+
+.alt-metin{
+  margin-top:5px;color:var(--yazi-ince);
+  font-size:clamp(.84rem,1.05vw,.95rem);font-weight:600;
+}
+.yonerge{
+  margin:9px auto 0;max-width:56ch;
+  color:var(--murekkep-2);font-size:.88rem;
+}
+.yonerge b{color:var(--lacivert-2);font-weight:800}
+html[data-tema="koyu"] .yonerge b{color:#93c5fd}
+
+/* ---------- 7) Bölümler ---------- */
+.adim{
+  margin-top:9px;
+  background:var(--yuzey-yumusak);
+  border:1px solid var(--cizgi);
+  border-radius:var(--r-blok);
+  padding:10px 13px 11px;
+  text-align:left;
+}
+.adim-bas{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  margin-bottom:8px;
+}
+.adim-bas h2{font-size:.98rem;font-weight:800;color:var(--murekkep);letter-spacing:-.01em}
+.adim-not{font-size:.72rem;font-weight:700;color:var(--yazi-ince);text-align:right}
+
+/* Sınıf kartları */
+.sinif-izgara{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.sinif-kart{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:7px 3px 6px;border:2px solid var(--cizgi-2);border-radius:var(--r-oge);
+  background:var(--yuzey-duz);cursor:pointer;
+  transition:transform .16s, border-color .16s, box-shadow .16s, background .16s;
+}
+.sinif-kart input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.sinif-ikon{
+  display:grid;place-items:center;width:38px;height:38px;border-radius:11px;
+  background:#f1f6ff;box-shadow:inset 0 0 0 1px rgba(21,60,130,.08);
+  transition:background .16s;
+}
+.sinif-ikon svg{width:30px;height:30px}
+.sinif-no{font-family:var(--font-baslik);font-size:1.06rem;font-weight:800;color:var(--mavi);line-height:1.1}
+.sinif-ad{font-size:.58rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--yazi-ince)}
+.sinif-kart:hover{transform:translateY(-2px);border-color:#b9cdf0;box-shadow:var(--golge-yumusak)}
+.sinif-kart:hover .sinif-ikon{background:#e8f1ff}
+.sinif-kart input:checked ~ .sinif-ikon{background:#dbeafe}
+.sinif-kart:has(input:checked){border-color:var(--mavi);background:linear-gradient(180deg,#fff,#eff5ff);box-shadow:0 0 0 3px rgba(37,99,235,.16), var(--golge-yumusak)}
+.sinif-kart:has(input:checked)::after{
+  content:'✓';position:absolute;top:-8px;right:-7px;
+  width:19px;height:19px;border-radius:50%;
+  background:var(--mavi);color:#fff;font-size:.66rem;font-weight:800;
+  display:grid;place-items:center;box-shadow:0 2px 6px rgba(15,23,42,.3);
+}
+.sinif-kart input:focus-visible ~ .sinif-ikon{outline:3px solid rgba(37,99,235,.5);outline-offset:3px;border-radius:12px}
+html[data-tema="koyu"] .sinif-kart{background:var(--yuzey-duz);border-color:var(--cizgi-2)}
+html[data-tema="koyu"] .sinif-ikon{background:#eef4ff}
+html[data-tema="koyu"] .sinif-kart:has(input:checked){background:linear-gradient(180deg,#1b2740,#16203a)}
+html[data-tema="koyu"] .sinif-no{color:#93c5fd}
+html[data-tema="koyu"] .sinif-kart:hover .sinif-ikon{background:#e2ecff}
+
+/* IPT hapları */
+.ipt-izgara{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ipt-haft{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:7px 4px 6px;border:2px solid var(--cizgi-2);border-top-width:3px;
+  border-radius:12px;background:var(--yuzey-duz);cursor:pointer;
+  transition:transform .16s, box-shadow .16s, border-color .16s;
+}
+.ipt-haft input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.ipt-kod{font-size:.5rem;font-weight:800;letter-spacing:.08em;color:#fff;background:var(--ipt-renk,#f59e0b);border-radius:5px;padding:1px 5px;line-height:1.5}
+.ipt-no{font-family:var(--font-baslik);font-size:1rem;font-weight:800;color:var(--murekkep);line-height:1.1}
+.ipt-haft:hover{transform:translateY(-2px);border-color:var(--ipt-renk,#f59e0b);box-shadow:var(--golge-yumusak)}
+.ipt-haft:has(input:checked){border-color:var(--ipt-renk,#f59e0b);background:linear-gradient(180deg,#fff,#fff8ea);box-shadow:0 0 0 3px rgba(245,158,11,.16)}
+.ipt-haft:has(input:checked)::after{
+  content:'✓';position:absolute;top:-8px;right:-7px;width:18px;height:18px;border-radius:50%;
+  background:var(--ipt-renk,#f59e0b);color:#fff;font-size:.62rem;font-weight:800;display:grid;place-items:center;
+  box-shadow:0 2px 6px rgba(15,23,42,.28);
+}
+.ipt-haft input:focus-visible ~ .ipt-no{outline:3px solid rgba(37,99,235,.5);outline-offset:4px;border-radius:6px}
+html[data-tema="koyu"] .ipt-haft{background:var(--yuzey-duz);border-color:var(--cizgi-2)}
+html[data-tema="koyu"] .ipt-haft:has(input:checked){background:linear-gradient(180deg,#25304a,#1c2540)}
+html[data-tema="koyu"] .ipt-no{color:var(--murekkep)}
+
+.ipt-alan[data-pasif="1"] .ipt-izgara{opacity:.45;filter:grayscale(.5)}
+.ipt-alan[data-pasif="1"] .ipt-haft{cursor:not-allowed}
+.ipt-alan[data-pasif="1"] .adim-not{color:var(--mavi)}
+.ipucu{
+  display:flex;align-items:center;gap:7px;
+  margin-top:9px;font-size:.75rem;font-weight:700;color:var(--yazi-ince);
+}
+.ipucu::before{content:'ℹ';display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#e0ecff;color:var(--mavi);font-size:.66rem;font-style:normal}
+.ipucu[hidden]{display:none}
+
+/* ---------- 8) Kod adımı ---------- */
+.kod-satir{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.kod-rehber{
+  flex:none;width:48px;height:48px;border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,#fff,#eef4ff);
+  box-shadow:0 6px 16px rgba(30,64,175,.16), inset 0 0 0 1px rgba(37,99,235,.1);
+}
+.kod-rehber img{width:100%;height:100%;object-fit:cover}
+html[data-tema="koyu"] .kod-rehber{background:linear-gradient(180deg,#1e2a44,#16203a);box-shadow:0 6px 16px rgba(0,0,0,.4), inset 0 0 0 1px rgba(125,211,252,.18)}
+
+.kod-kap{position:relative;flex:none;display:flex;gap:9px}
+.kod-kutu{
+  width:52px;height:50px;border-radius:13px;
+  border:2px solid var(--cizgi-2);background:var(--yuzey-duz);
+  display:grid;place-items:center;
+  font-family:var(--font-baslik);font-size:1.5rem;font-weight:800;color:var(--murekkep);
+  box-shadow:inset 0 2px 6px rgba(15,23,42,.05);
+  transition:border-color .15s, box-shadow .15s, transform .15s;
+}
+.kod-kutu.dolu{border-color:var(--mor);background:#f6f3ff}
+html[data-tema="koyu"] .kod-kutu{background:#0f1829;border-color:var(--cizgi-2)}
+html[data-tema="koyu"] .kod-kutu.dolu{border-color:#a78bfa;background:#1b1f3d}
+.kod-girdi{
+  position:absolute;inset:0;width:100%;height:100%;
+  border:0;background:transparent;color:transparent;
+  font-size:16px;text-align:center;letter-spacing:3.4rem;text-indent:3.4rem;
+  caret-color:transparent;cursor:text;
+}
+.kod-girdi::selection{background:transparent}
+.kod-kap:focus-within .kod-kutu{border-color:var(--mavi);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+.kod-kap:focus-within .kod-kutu.bos{border-color:#b9cdf0}
+
+.btn-gec{
+  flex:1 1 170px;min-height:48px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:0;border-radius:14px;cursor:pointer;
+  font:inherit;font-size:.95rem;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--mavi),#4f46e5 60%,var(--mor));
+  box-shadow:0 10px 22px rgba(37,99,235,.32);
+  transition:transform var(--gecis), box-shadow var(--gecis), filter var(--gecis);
+}
+.btn-gec:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 14px 26px rgba(37,99,235,.38);filter:saturate(1.06)}
+.btn-gec:active:not(:disabled){transform:translateY(0)}
+.btn-gec:disabled{
+  background:#e6ebf5;color:#8a99b3;box-shadow:none;cursor:not-allowed;
+}
+html[data-tema="koyu"] .btn-gec:disabled{background:#1e2a44;color:#6b7f9e}
+
+.hata{
+  display:flex;align-items:flex-start;gap:8px;
+  margin-top:10px;padding:9px 12px;border-radius:11px;
+  background:var(--hata-zemin);border:1px solid var(--hata-cizgi);color:var(--hata);
+  font-size:.82rem;font-weight:700;
+  animation:salla .34s ease;
+}
+.hata[hidden]{display:none}
+@keyframes salla{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}85%{transform:translateX(3px)}}
+
+/* ---------- 9) Alt bilgi ---------- */
+.dipnot{
+  margin-top:10px;font-size:.75rem;font-weight:600;color:var(--yazi-ince);
+  display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;
+}
+.dipnot b{color:var(--murekkep-2)}
+.ogretmen-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  margin:8px auto 0;padding:7px 15px;border-radius:999px;
+  border:1px solid rgba(37,99,235,.22);background:rgba(255,255,255,.7);
+  color:var(--lacivert-2);font-size:.8rem;font-weight:800;text-decoration:none;
+  transition:background var(--gecis), transform var(--gecis), box-shadow var(--gecis);
+}
+.ogretmen-link:hover{background:#fff;transform:translateY(-1px);box-shadow:0 8px 16px rgba(15,31,75,.1)}
+html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-color:rgba(96,165,250,.3);color:#bfdbfe}
+html[data-tema="koyu"] .ogretmen-link:hover{background:rgba(37,99,235,.24)}
+
+/* ---------- 10) Bilgi penceresi ---------- */
+dialog{
+  width:min(520px, calc(100vw - 28px));
+  border:0;border-radius:24px;padding:0;
+  background:var(--yuzey-duz);color:var(--murekkep);
+  box-shadow:0 30px 70px rgba(15,31,75,.3);
+}
+dialog::backdrop{background:rgba(11,21,48,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.dialog-ic{padding:22px 24px 20px;text-align:left}
+.dialog-ic h2{font-size:1.15rem;margin-bottom:4px}
+.dialog-ic p{font-size:.86rem;color:var(--yazi-ince);margin-bottom:14px}
+.dialog-ic ol{margin:0 0 4px 18px;display:grid;gap:9px;font-size:.9rem;color:var(--murekkep-2)}
+.dialog-ic ol li::marker{color:var(--mavi);font-weight:800}
+.dialog-kapat{
+  margin-top:18px;width:100%;min-height:44px;border:0;border-radius:12px;cursor:pointer;
+  background:linear-gradient(135deg,var(--mavi),var(--mor));color:#fff;font:inherit;font-weight:800;font-size:.9rem;
+}
+.dialog-kapat:hover{filter:saturate(1.08)}
+
+/* ---------- 11) Bildirim ---------- */
+.bildirim{
+  position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);
+  z-index:50;max-width:min(460px,calc(100vw - 26px));
+  padding:12px 18px;border-radius:14px;
+  background:#0f1f4b;color:#fff;font-size:.85rem;font-weight:700;
+  box-shadow:0 16px 34px rgba(15,31,75,.3);
+  opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;
+}
+.bildirim.gorunur{opacity:1;transform:translate(-50%,0)}
+html[data-tema="koyu"] .bildirim{background:#e8eefc;color:#0f172a;box-shadow:0 16px 34px rgba(0,0,0,.5)}
+
+/* ---------- 12) Duyarlı ---------- */
+@media (max-width:1180px){
+  .karakter{--karakter-yuk:clamp(300px,50vh,480px)}
+  .karakter-sol{transform:translateX(calc(-1 * var(--kart-yari) - 100% + 30px))}
+  .karakter-sag{transform:translateX(calc(var(--kart-yari) - 30px))}
+}
+@media (max-width:980px){
+  .karakter{display:none}
+  .sahne{padding-top:clamp(64px,9vw,78px)}
+  .ust-bar{inset:12px 14px auto}
+  .portre-ikili{display:flex;justify-content:center;align-items:flex-end;margin:-4px 0 10px}
+  .portre-ikili img{
+    width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 16%;
+    border:3px solid #fff;background:#eaf2ff;
+    box-shadow:0 8px 18px rgba(15,31,75,.18);
+  }
+  .portre-ikili img+img{margin-left:-14px}
+  html[data-tema="koyu"] .portre-ikili img{border-color:#1a2540;background:#16203a}
+}
+@media (max-width:720px){
+  .sinif-izgara{grid-template-columns:repeat(4,1fr)}
+  .ipt-izgara{grid-template-columns:repeat(3,1fr)}
+  .adim-bas{flex-direction:column;align-items:flex-start;gap:2px}
+  .adim-not{text-align:left}
+  .kod-kap{width:100%;justify-content:space-between;gap:7px}
+  .kod-kutu{width:100%;height:54px;font-size:1.35rem}
+  .kod-girdi{letter-spacing:2.6rem;text-indent:2.6rem}
+  .btn-gec{flex:1 1 100%}
+  .kod-rehber{display:none}
+  .marka img{height:24px}
+  .marka{padding:7px 12px}
+}
+@media (max-width:420px){
+  .rozet{font-size:.56rem;letter-spacing:.1em;padding:5px 11px}
+  .sinif-ikon{width:36px;height:36px}
+  .sinif-ikon svg{width:26px;height:26px}
+  .adim{padding:10px 11px 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .sahne::after{display:none}
+}
+</style>
+</head>
+<body>
+<a class="atla" href="#kapiKart">İçeriğe atla</a>
+
+<!-- Sınıf sembolleri (tek dosyada, ek istek yok) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <style>
+      .gi{fill:none;stroke:#153c82;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+      .ga{fill:#66c7ef;stroke:#153c82;stroke-width:3;stroke-linejoin:round}
+      .gy{fill:#ffcd58;stroke:#153c82;stroke-width:3;stroke-linejoin:round}
+      .gg{fill:#8bd8b6;stroke:#153c82;stroke-width:3;stroke-linejoin:round}
+    </style>
+  </defs>
+  <symbol id="sinif-1" viewBox="0 0 84 84"><g transform="translate(12 8)">
+    <path class="gi" d="M38 68V39m0 15C20 56 16 41 17 30c13 0 22 8 21 24Zm0-9c0-15 9-25 23-27 2 14-6 26-23 27Z"/>
+  </g></symbol>
+  <symbol id="sinif-2" viewBox="0 0 84 84"><g transform="translate(12 8)">
+    <path class="gy" d="m20 62 9 9 38-38-9-9z"/><path class="gi" d="m20 62-5 16 14-7m29-42 5-5a6 6 0 0 1 9 9l-5 5M27 55l9 9"/>
+  </g></symbol>
+  <symbol id="sinif-3" viewBox="0 0 84 84"><g transform="translate(12 8)">
+    <path class="ga" d="M15 53 30 38l15 9-15 16z"/><path class="gg" d="m30 38 15-15 15 9-15 15z"/><path class="gy" d="m45 47 15-15 15 9-15 15z"/><path class="gi" d="M30 63v16l15 8V47m15 9v15l15-8V41"/>
+  </g></symbol>
+  <symbol id="sinif-4" viewBox="0 0 84 84"><g transform="translate(12 8)">
+    <path class="ga" d="M42 18c15 12 19 32 7 48L39 77 29 66C17 50 25 30 42 18Z"/><path class="gi" d="m29 66-12 8 3-18m29 10 10 12-17-3"/><circle cx="41" cy="46" r="7" fill="#fff" stroke="#153c82" stroke-width="3"/>
+  </g></symbol>
+  <symbol id="sinif-5" viewBox="0 0 84 84"><g transform="translate(12 8)">
+    <circle class="gi" cx="42" cy="47" r="6"/><ellipse class="gi" cx="42" cy="47" rx="31" ry="12"/><ellipse class="gi" cx="42" cy="47" rx="12" ry="31" transform="rotate(35 42 47)"/><circle cx="67" cy="38" r="4" fill="#ffcd58"/>
+  </g></symbol>
+  <symbol id="sinif-6" viewBox="0 0 84 84"><g transform="translate(12 8)">
+    <path class="gi" d="m20 68 18-18m0 0 16-15m-16 15 15 17m-15-17-7-17m7 17 20-1"/><circle class="ga" cx="20" cy="68" r="7"/><circle class="gy" cx="38" cy="50" r="7"/><circle class="gg" cx="54" cy="35" r="7"/><circle class="gg" cx="53" cy="67" r="7"/><circle class="ga" cx="59" cy="50" r="7"/>
+  </g></symbol>
+  <symbol id="sinif-7" viewBox="0 0 84 84"><g transform="translate(12 8)">
+    <path class="ga" d="M12 40q0-9 9-9h42q9 0 9 9v22q0 8-8 8H56l-7-7H36l-7 7h-9q-8 0-8-8Z"/><path class="gi" d="M13 43h59M24 46h13v13H24zm27 0h13v13H51z"/>
+  </g></symbol>
+</svg>
+
+<div class="sahne">
+  <header class="ust-bar">
+    <button type="button" class="yardim-pill" id="yardimAc"><span aria-hidden="true">?</span>Nasıl kullanılır?</button>
+    <div class="ust-sag">
+      <span class="marka">
+        <img src="assets/web/bilfen-logo.webp" width="121" height="30" alt="Bilfen Eğitim Kurumları">
+      </span>
+      <button type="button" class="tema-btn" id="temaBtn" aria-pressed="false" title="Koyu temaya geç">
+        <span aria-hidden="true">☾</span><span class="gizli" hidden>Koyu tema</span>
+      </button>
+    </div>
+  </header>
+
+  <img class="karakter karakter-sol" src="assets/web/ogrenci-erkek.webp" alt="" aria-hidden="true" width="292" height="900">
+  <img class="karakter karakter-sag" src="assets/web/ogrenci-kiz.webp" alt="" aria-hidden="true" width="388" height="900">
+
+  <main class="kapi-kart" id="kapiKart" aria-labelledby="kapiBaslik">
+    <div class="portre-ikili" aria-hidden="true">
+      <img src="assets/web/ogrenci-erkek-portre.webp" alt="" width="64" height="64">
+      <img src="assets/web/ogrenci-kiz-portre.webp" alt="" width="64" height="64">
+    </div>
+    <p class="rozet">KEŞFET · DÜŞÜN · DENEYİMLE · ÖĞREN</p>
+    <h1 id="kapiBaslik">Bilfen <span>DigiQuest</span></h1>
+    <p class="alt-metin">Bilişim Teknolojileri Etkileşimli Öğrenme Platformu</p>
+    <p class="yonerge">Etkinliklere girmek için önce <b>sınıfını seç</b>, sonra öğretmeninin verdiği <b>aylık kodu</b> gir.</p>
+
+    <form id="girisForm" novalidate>
+      <section class="adim" aria-labelledby="baslikSinif">
+        <div class="adim-bas">
+          <h2 id="baslikSinif">Sınıfını seç</h2>
+          <span class="adim-not">Sana uygun etkinlikleri bulalım</span>
+        </div>
+        <div class="sinif-izgara" role="radiogroup" aria-labelledby="baslikSinif">
+          <label class="sinif-kart">
+            <input type="radio" name="sinif" value="1"><span class="sinif-ikon"><svg aria-hidden="true"><use href="#sinif-1"></use></svg></span><span class="sinif-no">1</span><span class="sinif-ad">Sınıf</span>
+          </label>
+          <label class="sinif-kart">
+            <input type="radio" name="sinif" value="2"><span class="sinif-ikon"><svg aria-hidden="true"><use href="#sinif-2"></use></svg></span><span class="sinif-no">2</span><span class="sinif-ad">Sınıf</span>
+          </label>
+          <label class="sinif-kart">
+            <input type="radio" name="sinif" value="3"><span class="sinif-ikon"><svg aria-hidden="true"><use href="#sinif-3"></use></svg></span><span class="sinif-no">3</span><span class="sinif-ad">Sınıf</span>
+          </label>
+          <label class="sinif-kart">
+            <input type="radio" name="sinif" value="4"><span class="sinif-ikon"><svg aria-hidden="true"><use href="#sinif-4"></use></svg></span><span class="sinif-no">4</span><span class="sinif-ad">Sınıf</span>
+          </label>
+          <label class="sinif-kart">
+            <input type="radio" name="sinif" value="5"><span class="sinif-ikon"><svg aria-hidden="true"><use href="#sinif-5"></use></svg></span><span class="sinif-no">5</span><span class="sinif-ad">Sınıf</span>
+          </label>
+          <label class="sinif-kart">
+            <input type="radio" name="sinif" value="6"><span class="sinif-ikon"><svg aria-hidden="true"><use href="#sinif-6"></use></svg></span><span class="sinif-no">6</span><span class="sinif-ad">Sınıf</span>
+          </label>
+          <label class="sinif-kart">
+            <input type="radio" name="sinif" value="7"><span class="sinif-ikon"><svg aria-hidden="true"><use href="#sinif-7"></use></svg></span><span class="sinif-no">7</span><span class="sinif-ad">Sınıf</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="adim ipt-alan" id="iptAlan" aria-labelledby="baslikIpt">
+        <div class="adim-bas">
+          <h2 id="baslikIpt">IPT kategorisi</h2>
+          <span class="adim-not" id="iptNot">Gerekiyorsa seç</span>
+        </div>
+        <div class="ipt-izgara" role="radiogroup" aria-labelledby="baslikIpt">
+          <label class="ipt-haft" style="--ipt-renk:#f59e0b"><input type="radio" name="ipt" value="2"><span class="ipt-kod">IPT</span><span class="ipt-no">2</span></label>
+          <label class="ipt-haft" style="--ipt-renk:#22c55e"><input type="radio" name="ipt" value="3"><span class="ipt-kod">IPT</span><span class="ipt-no">3</span></label>
+          <label class="ipt-haft" style="--ipt-renk:#38bdf8"><input type="radio" name="ipt" value="4"><span class="ipt-kod">IPT</span><span class="ipt-no">4</span></label>
+          <label class="ipt-haft" style="--ipt-renk:#a78bfa"><input type="radio" name="ipt" value="5"><span class="ipt-kod">IPT</span><span class="ipt-no">5</span></label>
+          <label class="ipt-haft" style="--ipt-renk:#f472b6"><input type="radio" name="ipt" value="6"><span class="ipt-kod">IPT</span><span class="ipt-no">6</span></label>
+          <label class="ipt-haft" style="--ipt-renk:#facc15"><input type="radio" name="ipt" value="7"><span class="ipt-kod">IPT</span><span class="ipt-no">7</span></label>
+        </div>
+        <p class="ipucu" id="iptIpucu" hidden>1. sınıf için IPT seçimi gerekmiyor.</p>
+      </section>
+
+      <section class="adim" aria-labelledby="baslikKod">
+        <div class="adim-bas">
+          <h2 id="baslikKod">Aylık kodunu gir</h2>
+          <span class="adim-not">Kodu öğretmeninden alabilirsin</span>
+        </div>
+        <div class="kod-satir">
+          <span class="kod-rehber" aria-hidden="true"><img src="assets/web/robi-rehber.webp" alt="" width="52" height="52"></span>
+          <div class="kod-kap" id="kodKap">
+            <span class="kod-kutu bos" aria-hidden="true"></span>
+            <span class="kod-kutu bos" aria-hidden="true"></span>
+            <span class="kod-kutu bos" aria-hidden="true"></span>
+            <span class="kod-kutu bos" aria-hidden="true"></span>
+            <input class="kod-girdi" id="kod" name="kod" type="text" inputmode="numeric" autocomplete="one-time-code"
+                   maxlength="4" pattern="[0-9]{4}" aria-label="Aylık kod, 4 hane" aria-describedby="kodYardim">
+          </div>
+          <button class="btn-gec" id="devam" type="submit">Etkinliklere geç <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="hata" id="hata" role="alert" hidden></p>
+        <span id="kodYardim" hidden>Aylık kod 4 hanelidir ve her ay değişir.</span>
+      </section>
+    </form>
+
+    <p class="dipnot">🔒 Ad, e-posta veya şifre istemiyoruz. <b>Kod her ay değişir.</b></p>
+    <a class="ogretmen-link" href="panel.html">👩‍🏫 Öğretmen misin? Buradan giriş yap →</a>
+  </main>
+</div>
+
+<dialog id="yardim" aria-labelledby="yardimBaslik">
+  <div class="dialog-ic">
+    <h2 id="yardimBaslik">DigiQuest’e nasıl girerim?</h2>
+    <p>Üç adımda etkinlik havuzuna ulaşabilirsin.</p>
+    <ol>
+      <li>Sınıfını seç.</li>
+      <li>Öğretmeninin paylaştığı aylık kodu yaz.</li>
+      <li>“Etkinliklere geç” düğmesine dokun.</li>
+    </ol>
+    <button type="button" class="dialog-kapat" id="yardimKapat">Anladım</button>
+  </div>
+</dialog>
+
+<div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var html = document.documentElement;
+  var form = document.getElementById('girisForm');
+  var siniflar = Array.prototype.slice.call(document.querySelectorAll('input[name="sinif"]'));
+  var iptler = Array.prototype.slice.call(document.querySelectorAll('input[name="ipt"]'));
+  var iptAlan = document.getElementById('iptAlan');
+  var iptIpucu = document.getElementById('iptIpucu');
+  var iptNot = document.getElementById('iptNot');
+  var kod = document.getElementById('kod');
+  var kutular = Array.prototype.slice.call(document.querySelectorAll('.kod-kutu'));
+  var devam = document.getElementById('devam');
+  var hata = document.getElementById('hata');
+  var bildirim = document.getElementById('bildirim');
+
+  /* ---- Tema ---- */
+  var temaBtn = document.getElementById('temaBtn');
+  function temaUygula(koyu) {
+    html.setAttribute('data-tema', koyu ? 'koyu' : 'acik');
+    temaBtn.setAttribute('aria-pressed', koyu ? 'true' : 'false');
+    temaBtn.title = koyu ? 'Açık temaya geç' : 'Koyu temaya geç';
+    temaBtn.firstElementChild.textContent = koyu ? '☀' : '☾';
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', koyu ? '#070d1a' : '#eef5ff');
+  }
+  try {
+    var kayitli = localStorage.getItem('bt_tema');
+    temaUygula(kayitli === 'koyu');
+  } catch (e) { temaUygula(false); }
+  temaBtn.addEventListener('click', function () {
+    var koyu = html.getAttribute('data-tema') !== 'koyu';
+    temaUygula(koyu);
+    try { localStorage.setItem('bt_tema', koyu ? 'koyu' : 'acik'); } catch (e) {}
+  });
+
+  /* ---- Uyarı ---- */
+  var zaman;
+  function uyar(metin) {
+    bildirim.textContent = metin;
+    bildirim.classList.add('gorunur');
+    clearTimeout(zaman);
+    zaman = setTimeout(function () { bildirim.classList.remove('gorunur'); }, 4200);
+  }
+  function hataGoster(metin) {
+    hata.textContent = metin || '';
+    hata.hidden = !metin;
+    if (metin) {
+      hata.style.animation = 'none';
+      void hata.offsetWidth;
+      hata.style.animation = '';
+    }
+  }
+
+  /* ---- Sınıf seçimi: 1. sınıfta IPT gerekmez ---- */
+  function iptDurumu() {
+    var secili = document.querySelector('input[name="sinif"]:checked');
+    var birinci = secili && secili.value === '1';
+    iptAlan.setAttribute('data-pasif', birinci ? '1' : '0');
+    iptler.forEach(function (i) {
+      i.disabled = !!birinci;
+      if (birinci) i.checked = false;
+    });
+    iptIpucu.hidden = !birinci;
+    iptNot.textContent = birinci ? 'Bu sınıfta gerekmiyor' : 'Gerekiyorsa seç';
+  }
+  siniflar.forEach(function (r) { r.addEventListener('change', function () { hataGoster(''); iptDurumu(); }); });
+  iptler.forEach(function (r) { r.addEventListener('change', function () { hataGoster(''); }); });
+  iptDurumu();
+
+  /* ---- Kod kutuları ---- */
+  function kodCiz() {
+    var v = kod.value.replace(/\D/g, '').slice(0, 4);
+    if (v !== kod.value) kod.value = v;
+    kutular.forEach(function (k, i) {
+      var d = v.charAt(i);
+      k.textContent = d;
+      k.className = 'kod-kutu' + (d ? ' dolu' : ' bos');
+    });
+    devam.disabled = v.length !== 4;
+  }
+  kod.addEventListener('input', function () { hataGoster(''); kodCiz(); });
+  kod.addEventListener('focus', kodCiz);
+  kod.addEventListener('blur', kodCiz);
+  document.getElementById('kodKap').addEventListener('click', function () { kod.focus(); });
+  kodCiz();
+
+  /* ---- Gönderim ---- */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var seciliSinif = document.querySelector('input[name="sinif"]:checked');
+    if (!seciliSinif) {
+      hataGoster('Devam etmek için sınıfını seç.');
+      var ilk = document.querySelector('.sinif-kart');
+      if (ilk) ilk.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    var v = kod.value.replace(/\D/g, '');
+    if (v.length !== 4) {
+      hataGoster('Aylık kodunu yaz. Kod 4 hanelidir; gerekirse öğretmeninden güncel kodu iste.');
+      kod.focus();
+      return;
+    }
+    hataGoster('');
+    var ipt = document.querySelector('input[name="ipt"]:checked');
+    uyar(seciliSinif.value + '. Sınıf' + (ipt ? ' · IPT ' + ipt.value : '') + ' seçildi. Bu bir tasarım önizlemesidir; kod doğrulaması canlı sisteme bağlı değildir.');
+  });
+
+  /* ---- Yardım penceresi ---- */
+  var dialog = document.getElementById('yardim');
+  document.getElementById('yardimAc').addEventListener('click', function () {
+    if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+  });
+  document.getElementById('yardimKapat').addEventListener('click', function () { dialog.close(); });
+  dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+})();
+</script>
+</body>
+</html>

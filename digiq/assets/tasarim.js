@@ -109,10 +109,10 @@
   }
 
   function dqEtkinlikOku(sorgu, secim) {
-    var adres = 'https://zvqwhesibqntcnpqoytm.supabase.co/rest/v1/ozel_etkinlik'
+    var adres = 'https://jewprgeyenpkqyzylnbe.supabase.co/rest/v1/ozel_etkinlik'
       + '?select=' + secim + '&' + sorgu;
     return fetch(adres, {
-      headers: { apikey: 'sb_publishable_hU6il_Kq9_E_57WqaOT8BA_iLtDPpuM', Authorization: 'Bearer sb_publishable_hU6il_Kq9_E_57WqaOT8BA_iLtDPpuM' }
+      headers: { apikey: 'sb_publishable_DxfFgfFN8Dn6kThzinZhoQ_h-ovMzA8', Authorization: 'Bearer sb_publishable_DxfFgfFN8Dn6kThzinZhoQ_h-ovMzA8' }
     }).then(function (r) {
       if (!r.ok) throw new Error('Sunucu hatası (' + r.status + ')');
       return r.json();
@@ -138,10 +138,10 @@
 
   /* Etkinliğin çalışır içeriğini getir (başlatma için) */
   window.dqEtkinlikIcerik = function (id) {
-    var adres = 'https://zvqwhesibqntcnpqoytm.supabase.co/rest/v1/ozel_etkinlik'
+    var adres = 'https://jewprgeyenpkqyzylnbe.supabase.co/rest/v1/ozel_etkinlik'
       + '?select=id,tip,icerik,ad&id=eq.' + encodeURIComponent(id) + '&limit=1';
     return fetch(adres, {
-      headers: { apikey: 'sb_publishable_hU6il_Kq9_E_57WqaOT8BA_iLtDPpuM', Authorization: 'Bearer sb_publishable_hU6il_Kq9_E_57WqaOT8BA_iLtDPpuM' }
+      headers: { apikey: 'sb_publishable_DxfFgfFN8Dn6kThzinZhoQ_h-ovMzA8', Authorization: 'Bearer sb_publishable_DxfFgfFN8Dn6kThzinZhoQ_h-ovMzA8' }
     }).then(function (r) {
       if (!r.ok) throw new Error('Sunucu hatası (' + r.status + ')');
       return r.json();
@@ -162,8 +162,8 @@
 
   /* ---------- Sunucu (Supabase) ---------- */
   var SUNUCU = {
-    url: 'https://zvqwhesibqntcnpqoytm.supabase.co',
-    anon: 'sb_publishable_hU6il_Kq9_E_57WqaOT8BA_iLtDPpuM'
+    url: 'https://jewprgeyenpkqyzylnbe.supabase.co',
+    anon: 'sb_publishable_DxfFgfFN8Dn6kThzinZhoQ_h-ovMzA8'
   };
   window.dqRpc = function (fn, args) {
     return fetch(SUNUCU.url + '/rest/v1/rpc/' + fn, {
