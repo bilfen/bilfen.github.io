@@ -22,6 +22,9 @@
   #onizlemeKat iframe{width:100%;height:100%;border:0;background:#fff}
   #onizlemeKat .kapat{position:absolute;top:-14px;right:-14px;width:42px;height:42px;border-radius:50%;border:0;background:#1e293b;color:#fff;font-size:17px;cursor:pointer;z-index:2}
   .ge-gizli{position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;width:0;overflow:hidden}
+  label.secim.izin-secim{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--cizgi);border-radius:12px;padding:10px 12px;background:var(--yuzey-duz)}
+  label.secim.izin-secim input{position:static;opacity:1;width:18px;height:18px;pointer-events:auto;accent-color:#2563eb;margin-top:2px;flex:none}
+  label.secim.izin-secim span{border:0;padding:0;background:none;box-shadow:none;font-weight:700;font-size:.85rem;color:var(--murekkep-2);transform:none}
 </style>
 </head>
 <body>
@@ -153,7 +156,7 @@
 
         <div class="alan">
           <span>İzin *</span>
-          <label class="secim" style="display:flex;gap:8px">
+          <label class="secim izin-secim">
             <input type="checkbox" id="geOnay">
             <span>Bu etkinlik bana aittir ve Bilfen DigiQuest’te paylaşılmasına izin veriyorum.</span>
           </label>
