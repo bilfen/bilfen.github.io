@@ -157,7 +157,15 @@
       ic + '<span class="rozet seviye">' + seviye + '</span></span>';
   }
 
+  var yuklendi = false;
+
   function ciz() {
+    if (!yuklendi) {
+      document.getElementById('liste').innerHTML = '';
+      document.getElementById('bos').hidden = true;
+      document.getElementById('sonucNot').textContent = 'Yükleniyor…';
+      return;
+    }
     var liste = tumu.filter(function (e) {
       if (sinif !== 'tumu' && e.siniflar.indexOf(Number(sinif)) === -1) return false;
       if (ipt !== 'tumu' && e.iptler.indexOf(Number(ipt)) === -1) return false;
@@ -280,8 +288,10 @@
   /* Listeyi sunucudan yükle */
   dqEtkinlikleriGetir().then(function (liste) {
     tumu = liste;
+    yuklendi = true;
     ciz();
   }).catch(function () {
+    yuklendi = true;
     document.getElementById('sonucNot').textContent = 'Etkinlikler yüklenemedi';
     document.getElementById('bos').hidden = false;
     document.getElementById('bos').textContent = 'Etkinlikler yüklenemedi. İnterneti kontrol edip sayfayı yenile.';
