@@ -98,22 +98,80 @@
     return dqOku('dqt_ogrenciler', VARSAYILAN_OGRENCILER);
   };
 
-  /* ---------- Aylık kodlar ---------- */
-  window.dqKodlar = function () {
-    var k = dqOku('dqt_kodlar', null);
-    if (k) return k;
-    k = {};
-    window.DQ_SEVIYELER.forEach(function (s, i) {
-      k[s.kod] = s.tur === 'sinif' ? String(1111 + (s.no - 1) * 111) : String(2222 + (s.no - 2) * 111);
-    });
-    dqYaz('dqt_kodlar', k);
-    return k;
+  /* ---------- Sunucu (Supabase) ---------- */
+  var SUNUCU = {
+    url: 'https://zvqwhesibqntcnpqoytm.supabase.co',
+    anon: 'sb_publishable_hU6il_Kq9_E_57WqaOT8BA_iLtDPpuM'
   };
-  window.dqKodDogrula = function (seviyeKod, girilen) {
-    return dqKodlar()[seviyeKod] === String(girilen).trim();
+  window.dqRpc = function (fn, args) {
+    return fetch(SUNUCU.url + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: SUNUCU.anon, Authorization: 'Bearer ' + SUNUCU.anon, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args || {})
+    }).then(function (r) {
+      return r.text().then(function (tx) { return { durum: r.status, metin: tx }; });
+    }).then(function (x) {
+      var j = null;
+      try { j = JSON.parse(x.metin); } catch (e) {}
+      if (x.durum >= 400 || (j && j.message && j.code)) {
+        var h = new Error(String((j && (j.message || j.error_description)) || ('Hata: ' + x.durum)).replace(/"/g, ''));
+        h.durum = x.durum;
+        throw h;
+      }
+      return j !== null ? j : String(x.metin).replace(/"/g, '');
+    });
   };
 
-  /* ---------- Öğrenci girişi ---------- */
+  /* ---------- Aylık kod doğrulama (sunucuda) ---------- */
+  window.dqKodDogrula = function (seviyeKod, girilen) {
+    return dqRpc('kod_dogrula', { p_seviye: seviyeKod, p_kod: String(girilen).trim() }).then(function (sonuc) {
+      if (String(sonuc) !== String(seviyeKod)) {
+        return { ok: false, mesaj: 'Kod hatalı. Öğretmeninden güncel aylık kodu iste.' };
+      }
+      return dqRpc('kod_sure_bilgisi', { p_seviye: seviyeKod }).then(function (bilgi) {
+        if (bilgi && bilgi.gecerli === false) return { ok: false, mesaj: 'Bu kodun süresi doldu. Öğretmeninden yeni kodu iste.' };
+        return { ok: true };
+      }).catch(function () { return { ok: true }; });
+    }).catch(function () {
+      return { ok: false, mesaj: 'Kod sunucusuna ulaşılamadı. İnterneti kontrol edip tekrar dene.' };
+    });
+  };
+  window.dqAylikKodlar = function () {
+    return dqRpc('kodlari_oku', {}).then(function (liste) {
+      var m = {};
+      (liste || []).forEach(function (k) { m[k.seviye] = k.kod; });
+      return m;
+    });
+  };
+  window.dqKodlariYenile = function () {
+    return dqRpc('kodlari_yenile_tumu', {});
+  };
+
+  /* ---------- Öğretmen şifresi ---------- */
+  var PANEL_SIFRE_HASH = '6ec5c73f941796fd92a9735334817f9e42ebaceefde3ba7627c3289e2439ddcc';
+  window.dqSifreDogrula = function (sifre) {
+    if (!window.crypto || !window.crypto.subtle) return Promise.resolve(false);
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(sifre))).then(function (buf) {
+      var b = new Uint8Array(buf), h = '', i;
+      for (i = 0; i < b.length; i++) h += ('0' + b[i].toString(16)).slice(-2);
+      return h === PANEL_SIFRE_HASH;
+    }).catch(function () { return false; });
+  };
+
+  /* ---------- Öğretmen oturumu ---------- */
+  window.dqOturum = function () {
+    var o = dqOku('dqt_oturum', null);
+    if (!o || !o.saat || Date.now() - o.saat > 8 * 3600 * 1000) return null;
+    return o;
+  };
+  window.dqOturumYaz = function (ad) {
+    dqYaz('dqt_oturum', { ad: ad, saat: Date.now() });
+  };
+  window.dqOturumSil = function () {
+    try { localStorage.removeItem('dqt_oturum'); } catch (e) {}
+  };
+
+  /* ---------- Öğrenci girişi (kapıdan gelen) ---------- */
   window.dqGiris = function () {
     var g = dqOku('dqt_giris', null);
     if (!g || !g.seviye) return null;

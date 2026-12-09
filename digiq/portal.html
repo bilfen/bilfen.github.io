@@ -82,7 +82,7 @@
     </section>
 
     <div class="sayfa-alt">
-      <span>Demo önizleme · veriler yalnızca bu tarayıcıda tutulur.</span>
+      <span>Bilfen DigiQuest · Etkinlik havuzu</span>
       <span><a href="kilavuz.html">Kullanım kılavuzu</a> · <a href="etkinlik-gonder.html">Etkinlik gönder</a></span>
     </div>
   </main>
@@ -112,6 +112,7 @@
 (function () {
   'use strict';
   var giris = dqGiris();
+  if (!giris) { window.location.replace('index.html'); return; }
   var sinif = 'tumu';
   var ipt = 'tumu';
   var arama = '';
@@ -219,7 +220,7 @@
   });
   document.getElementById('detayBaslat').addEventListener('click', function () {
     document.getElementById('detay').close();
-    dqBildir((seciliEtkinlik ? seciliEtkinlik.ad : 'Etkinlik') + ' açılıyor… (tasarım önizlemesi)');
+    dqBildir((seciliEtkinlik ? seciliEtkinlik.ad : 'Etkinlik') + ' açılıyor…');
   });
   document.getElementById('detay').addEventListener('click', function (e) {
     if (e.target === this) this.close();

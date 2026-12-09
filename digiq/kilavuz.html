@@ -107,7 +107,7 @@
             <li>Açılış tarihini gir. Boş bırakırsan hemen yayınlanır.</li>
             <li>Açıklamayı yaz ve “Etkinliği kaydet”e bas.</li>
           </ol>
-          <p style="margin-top:8px">Kaydedilen etkinlik “Oluşturduğum Etkinlikler” listesine düşer. Buradan önizleyebilir veya silebilirsin.</p>
+          <p style="margin-top:8px">Kaydedilen etkinlik “Oluşturduğum Etkinlikler” listesine düşer. Buradan görüntüleyebilir veya silebilirsin.</p>
         </section>
 
         <section class="kart bolum" id="kodlar">
@@ -144,5 +144,8 @@
   </main>
 </div>
 <script src="assets/tasarim.js"></script>
+<script>
+  if (!dqOturum()) { window.location.replace('panel.html'); }
+</script>
 </body>
 </html>

@@ -276,7 +276,6 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
         </div>
         <p class="uyari hata" id="hata" role="alert" hidden></p>
         <span id="kodYardim" hidden>Aylık kod 4 hanelidir ve her ay değişir.</span>
-        <p class="ipucu-satir">Önizleme kodları: 1. sınıf <b>1111</b> · 5. sınıf <b>1555</b> · 2 IPT <b>2222</b></p>
       </section>
     </form>
 
@@ -364,7 +363,7 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
   document.getElementById('kodKap').addEventListener('click', function () { kod.focus(); });
   kodCiz();
 
-  /* Gönderim: demo kod doğrulaması */
+  /* Gönderim: kod sunucuda doğrulanır */
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var seciliSinif = document.querySelector('input[name="sinif"]:checked');
@@ -384,21 +383,24 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
     var ipt = document.querySelector('input[name="ipt"]:checked');
     var seviyeKod = ipt ? 'i' + ipt.value : 's' + seciliSinif.value;
 
-    if (!dqKodDogrula(seviyeKod, v)) {
-      hataGoster('Kod hatalı. Önizleme kodunu kontrol et: 1. sınıf 1111 · 5. sınıf 1555.');
-      kod.value = '';
-      kodCiz();
-      kod.focus();
-      return;
-    }
-
     hataGoster('');
-    dqGirisYaz(seviyeKod);
-    dqBildir('Kod doğru. Etkinlik havuzu açılıyor…');
     devam.disabled = true;
-    setTimeout(function () {
-      window.location.href = 'portal.html?seviye=' + encodeURIComponent(seviyeKod);
-    }, 650);
+    devam.textContent = 'Kod kontrol ediliyor…';
+    dqKodDogrula(seviyeKod, v).then(function (sonuc) {
+      devam.textContent = 'Etkinliklere geç →';
+      if (!sonuc.ok) {
+        hataGoster(sonuc.mesaj);
+        kod.value = '';
+        kodCiz();
+        kod.focus();
+        return;
+      }
+      dqGirisYaz(seviyeKod);
+      dqBildir('Kod doğru. Etkinlik havuzu açılıyor…');
+      setTimeout(function () {
+        window.location.href = 'portal.html?seviye=' + encodeURIComponent(seviyeKod);
+      }, 650);
+    });
   });
 
   /* Yardım penceresi */
