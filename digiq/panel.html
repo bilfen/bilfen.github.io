@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/tasarim.css?v=5">
 <style>
-  #oynatKat{position:fixed;inset:0;z-index:120;background:rgba(8,12,24,.86);display:none;align-items:center;justify-content:center;padding:16px}
+  #oynatKat{position:fixed;inset:0;z-index:150;background:rgba(8,12,24,.86);display:none;align-items:center;justify-content:center;padding:16px}
   #oynatKat.acik{display:flex}
   #oynatKat .pencere{position:relative;width:min(1100px,100%);height:min(84vh,780px);background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
   #oynatKat iframe{width:100%;height:100%;border:0;background:#fff}
@@ -281,7 +281,7 @@
 </div>
 
 <div id="duzenleKat" aria-hidden="true" style="position:fixed;inset:0;z-index:130;background:rgba(8,12,24,.7);display:none;align-items:center;justify-content:center;padding:16px">
-  <div style="position:relative;width:min(640px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.5)">
+  <div style="position:relative;width:min(920px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.5)">
     <button type="button" id="duzenleKapat" style="position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:#1e293b;color:#fff;font-size:16px;cursor:pointer">✕</button>
     <h2 style="margin:0 0 12px;color:var(--lacivert)">Etkinliği düzenle</h2>
     <form id="duzenleForm" novalidate>
@@ -324,6 +324,20 @@
         <label class="alan"><span>Kapanış tarihi</span><input class="girdi" id="duKapanis" type="date"></label>
       </div>
       <label class="alan"><span>Red nedeni (isteğe bağlı)</span><textarea class="metin" id="duRed" maxlength="200"></textarea></label>
+      <div class="alan">
+        <span>Etkinlik dosyası (HTML kodu)</span>
+        <span class="not" id="duKaynakBilgi">İçerik yükleniyor…</span>
+        <textarea class="metin" id="duIcerik" spellcheck="false" wrap="off" style="min-height:280px;font-family:ui-monospace,Consolas,'Courier New',monospace;font-size:.78rem;line-height:1.55;white-space:pre;tab-size:2"></textarea>
+        <small class="ipucu-metin">Etkinlik nasıl yüklendiyse kodu burada durur. Kodu düzenleyip kaydedersen canlı site yeni kodu kullanır. Bağlantı ile gönderilen etkinliklerde burada yalnız adres yazar.</small>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn ikincil kucuk" type="button" id="duIcerikIndir">⬇️ Kodu indir (.html)</button>
+          <button class="btn ikincil kucuk" type="button" id="duIcerikYukleBtn">📂 Dosyadan yükle</button>
+          <input type="file" id="duIcerikDosya" accept=".html,.htm,text/html" hidden>
+          <button class="btn ikincil kucuk" type="button" id="duIcerikOnizle">▶ Önizle</button>
+        </div>
+        <input type="hidden" id="duTip">
+        <input type="hidden" id="duIcerikVardi">
+      </div>
       <p class="uyari" id="duHata" role="alert" hidden></p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
         <button class="btn yesil" type="submit">💾 Kaydet</button>
@@ -341,7 +355,7 @@
 </div>
 
 <div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
-<script src="assets/tasarim.js?v=9"></script>
+<script src="assets/tasarim.js?v=10"></script>
 <script>
 (function () {
   'use strict';
@@ -354,6 +368,8 @@
   function panelAc() {
     girisEkrani.hidden = true;
     panelEkran.hidden = false;
+    if (!oturum) { var yenile = dqOturum(); if (yenile) oturum = yenile; }
+    if (oturum) { oturum.ana = dqAnaAdminMi(oturum.kullanici || oturum.ad); }
     var ad = (oturum && oturum.ad) ? oturum.ad : 'Öğretmen';
     document.getElementById('hosgeldin').textContent = 'Hoş geldin, ' + ad + ' · Bilfen Kurtköy Kampüsü';
     cizTahta(); cizYonetim(); cizOzel(); cizAdmin(); cizKod();
@@ -397,7 +413,7 @@
       }
       var ad = ep.replace(/[._-]+/g, ' ').replace(/\b\w/g, function (h) { return h.toUpperCase(); });
       oturum = { ad: ad, kullanici: ep, ana: !!admin.ana };
-      dqOturumYaz(ad, ep);
+      dqOturumYaz(ad, ep, !!admin.ana);
       oturum = dqOturum();
       if (oturum) { oturum.ana = !!admin.ana; }
       dqBildir('Giriş başarılı. Panele hoş geldin.');
@@ -726,6 +742,11 @@
       document.getElementById('duAcilis').value = k.acilis ? String(k.acilis).slice(0, 10) : '';
       document.getElementById('duKapanis').value = k.kapanis ? String(k.kapanis).slice(0, 10) : '';
       document.getElementById('duRed').value = k.red_nedeni || '';
+      var ic = k.icerik == null ? '' : String(k.icerik);
+      document.getElementById('duTip').value = k.tip || 'dosya';
+      document.getElementById('duIcerik').value = ic;
+      document.getElementById('duIcerikVardi').value = ic.trim() ? '1' : '0';
+      duKaynakBilgi(ic);
       var sv = [];
       try { sv = JSON.parse(k.seviyeler || '[]'); } catch (e) {}
       var sinifSet = {}, iptSet = {}, arac = false;
@@ -743,6 +764,57 @@
       document.getElementById('duzenleKat').setAttribute('aria-hidden', 'false');
     }).catch(function () { dqBildir('Etkinlik yüklenemedi.'); });
   }
+  function duKaynakBilgi(ic) {
+    var el = document.getElementById('duKaynakBilgi');
+    if (!el) return;
+    var metin = String(ic == null ? '' : ic);
+    if (!metin.trim()) { el.textContent = 'Kayıtlı içerik yok.'; return; }
+    if (/^https?:\/\//i.test(metin.trim())) {
+      el.textContent = 'Kaynak: bağlantı · ' + metin.trim().length + ' karakter';
+      return;
+    }
+    el.textContent = 'Kaynak: HTML kodu · ' + metin.length + ' karakter · ' + metin.split('\n').length + ' satır';
+  }
+  document.getElementById('duIcerik').addEventListener('input', function () {
+    duKaynakBilgi(this.value);
+  });
+  document.getElementById('duIcerikIndir').addEventListener('click', function () {
+    var ic = document.getElementById('duIcerik').value;
+    if (!ic.trim() || /^https?:\/\//i.test(ic.trim())) { dqBildir('İndirilecek kod yok.'); return; }
+    var ad = (document.getElementById('duAd').value.trim() || 'etkinlik').replace(/[\\/:*?"<>|]+/g, '-');
+    var url = URL.createObjectURL(new Blob([ic], { type: 'text/html;charset=utf-8' }));
+    var a = document.createElement('a');
+    a.href = url; a.download = ad + '.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    dqBildir('Kod indirildi: ' + ad + '.html');
+  });
+  document.getElementById('duIcerikYukleBtn').addEventListener('click', function () {
+    document.getElementById('duIcerikDosya').click();
+  });
+  document.getElementById('duIcerikDosya').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { dqBildir('Dosya en fazla 5 MB olabilir.'); this.value = ''; return; }
+    var okuyucu = new FileReader();
+    okuyucu.onload = function () {
+      var metin = String(okuyucu.result || '');
+      document.getElementById('duIcerik').value = metin;
+      document.getElementById('duTip').value = 'dosya';
+      duKaynakBilgi(metin);
+      dqBildir(f.name + ' yüklendi. Kaydet’e bas.');
+    };
+    okuyucu.readAsText(f, 'UTF-8');
+    this.value = '';
+  });
+  document.getElementById('duIcerikOnizle').addEventListener('click', function () {
+    var ic = document.getElementById('duIcerik').value.trim();
+    if (!ic) { dqBildir('Önizlenecek içerik yok.'); return; }
+    if (/^https?:\/\//i.test(ic)) { window.open(ic, '_blank', 'noopener'); return; }
+    document.getElementById('oynatFrame').srcdoc = ic;
+    document.getElementById('oynatKat').classList.add('acik');
+    document.getElementById('oynatKat').setAttribute('aria-hidden', 'false');
+  });
   function duzenleKapat() {
     document.getElementById('duzenleKat').style.display = 'none';
     document.getElementById('duzenleKat').setAttribute('aria-hidden', 'true');
@@ -766,6 +838,17 @@
       if (cb.value === 'arac') seviyeler.push('arac');
       else seviyeler.push('i' + cb.value);
     });
+    var icerik = document.getElementById('duIcerik').value.trim();
+    if (!icerik && document.getElementById('duIcerikVardi').value === '1') {
+      hata.hidden = false;
+      hata.textContent = 'Etkinlik kodu boş olamaz. Kodu yaz ya da dosyadan yükle.';
+      return;
+    }
+    if (icerik.length > 5 * 1024 * 1024) {
+      hata.hidden = false;
+      hata.textContent = 'Etkinlik kodu 5 MB sınırını geçiyor.';
+      return;
+    }
     var yama = {
       ad: ad,
       konu: document.getElementById('duKonu').value.trim(),
@@ -773,7 +856,11 @@
       seviyeler: JSON.stringify(seviyeler),
       acilis: document.getElementById('duAcilis').value || null,
       kapanis: document.getElementById('duKapanis').value || null,
-      red_nedeni: document.getElementById('duRed').value.trim() || null
+      red_nedeni: document.getElementById('duRed').value.trim() || null,
+      icerik: icerik,
+      tip: /^https?:\/\//i.test(icerik)
+        ? 'drive'
+        : (document.getElementById('duTip').value === 'kod' ? 'kod' : 'dosya')
     };
     var btn = this.querySelector('button[type="submit"]');
     btn.disabled = true;

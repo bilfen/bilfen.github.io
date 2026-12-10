@@ -340,8 +340,17 @@
     if (!o || !o.saat || Date.now() - o.saat > 8 * 3600 * 1000) return null;
     return o;
   };
-  window.dqOturumYaz = function (ad, kullanici) {
-    dqYaz('dqt_oturum', { ad: ad, kullanici: kullanici || ad, saat: Date.now() });
+  window.dqOturumYaz = function (ad, kullanici, ana) {
+    dqYaz('dqt_oturum', { ad: ad, kullanici: kullanici || ad, ana: !!ana, saat: Date.now() });
+  };
+  /* Oturumun ana admin olup olmadığını admin listesinden doğrula. */
+  window.dqAnaAdminMi = function (kullanici) {
+    if (!kullanici) return false;
+    var l = window.dqAdminlar();
+    for (var i = 0; i < l.length; i++) {
+      if (l[i].ana && String(l[i].kullanici).toLowerCase() === String(kullanici).toLowerCase()) return true;
+    }
+    return false;
   };
   window.dqOturumSil = function () {
     try { localStorage.removeItem('dqt_oturum'); } catch (e) {}
