@@ -148,6 +148,36 @@
     }).then(function (l) { return (l && l[0]) || null; });
   };
 
+  /* Tek bir etkinliğin ham kaydını getir (düzenleme için) */
+  window.dqEtkinlikRawGetir = function (id) {
+    var adres = 'https://jewprgeyenpkqyzylnbe.supabase.co/rest/v1/ozel_etkinlik'
+      + '?select=*&id=eq.' + encodeURIComponent(id) + '&limit=1';
+    return fetch(adres, {
+      headers: { apikey: 'sb_publishable_DxfFgfFN8Dn6kThzinZhoQ_h-ovMzA8', Authorization: 'Bearer sb_publishable_DxfFgfFN8Dn6kThzinZhoQ_h-ovMzA8' }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('Sunucu hatası (' + r.status + ')');
+      return r.json();
+    }).then(function (l) { return (l && l[0]) || null; });
+  };
+
+  /* Etkinliği güncelle (admin) */
+  window.dqEtkinlikGuncelle = function (id, yama) {
+    var adres = 'https://jewprgeyenpkqyzylnbe.supabase.co/rest/v1/ozel_etkinlik?id=eq.' + encodeURIComponent(id);
+    return fetch(adres, {
+      method: 'PATCH',
+      headers: {
+        apikey: 'sb_publishable_DxfFgfFN8Dn6kThzinZhoQ_h-ovMzA8',
+        Authorization: 'Bearer sb_publishable_DxfFgfFN8Dn6kThzinZhoQ_h-ovMzA8',
+        'Content-Type': 'application/json',
+        Prefer: 'return=representation'
+      },
+      body: JSON.stringify(yama || {})
+    }).then(function (r) {
+      if (!r.ok) throw new Error('Sunucu hatası (' + r.status + ')');
+      return r.json();
+    });
+  };
+
   /* ---------- Demo öğrenciler ---------- */
   var VARSAYILAN_OGRENCILER = [
     { id: 'o1', ad: 'Elif Yılmaz', no: '101', sinif: 5, puan: 240 },
@@ -241,10 +271,60 @@
   window.dqKodlariYenile = window.dqKodlariDegistir;
 
   /* ---------- Öğretmen şifresi ---------- */
-  /* Yalnız eski panel şifresi (Ag2135) geçerli. Giriş yalnız 'admin' kullanıcısı ile yapılır. */
+  /* Admin listesi yerelde tutulur; ana admin 'admin' (Ag2135) silinemez. */
   var PANEL_SIFRE_HASHLARI = [
     'b39cd8702df9e42b73643121c5ce5be132605ea7a0110914332a8d1ea5ea86fe'
   ];
+  function dqSha256(metin) {
+    if (!window.crypto || !window.crypto.subtle) return Promise.resolve('');
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(metin))).then(function (buf) {
+      var b = new Uint8Array(buf), h = '', i;
+      for (i = 0; i < b.length; i++) h += ('0' + b[i].toString(16)).slice(-2);
+      return h;
+    }).catch(function () { return ''; });
+  }
+  var VARSAYILAN_ADMINLER = [
+    { kullanici: 'admin', hash: PANEL_SIFRE_HASHLARI[0], ana: true, eklenme: '' }
+  ];
+  window.dqAdminlar = function () {
+    var l = dqOku('dqt_adminler', null);
+    if (!Array.isArray(l) || !l.length) { l = VARSAYILAN_ADMINLER.slice(); dqYaz('dqt_adminler', l); }
+    if (!l.some(function (a) { return a.kullanici === 'admin'; })) {
+      l.unshift({ kullanici: 'admin', hash: PANEL_SIFRE_HASHLARI[0], ana: true, eklenme: '' });
+      dqYaz('dqt_adminler', l);
+    }
+    return l;
+  };
+  window.dqAdminDogrula = function (kullanici, sifre) {
+    return dqSha256(sifre).then(function (h) {
+      var l = window.dqAdminlar();
+      for (var i = 0; i < l.length; i++) {
+        if (String(l[i].kullanici).toLowerCase() === String(kullanici).toLowerCase() && l[i].hash === h) return l[i];
+      }
+      return null;
+    });
+  };
+  window.dqAdminEkle = function (kullanici, sifre) {
+    return dqSha256(sifre).then(function (h) {
+      if (!h) throw new Error('Hash üretilemedi.');
+      var l = window.dqAdminlar();
+      if (l.some(function (a) { return String(a.kullanici).toLowerCase() === String(kullanici).toLowerCase(); })) {
+        throw new Error('Bu kullanıcı adı zaten var.');
+      }
+      l.push({ kullanici: kullanici, hash: h, ana: false, eklenme: new Date().toISOString() });
+      dqYaz('dqt_adminler', l);
+      return true;
+    });
+  };
+  window.dqAdminSil = function (kullanici) {
+    var l = window.dqAdminlar();
+    var hedef = null;
+    l.forEach(function (a) { if (a.kullanici === kullanici) hedef = a; });
+    if (!hedef) throw new Error('Admin bulunamadı.');
+    if (hedef.ana) throw new Error('Ana admin silinemez.');
+    dqYaz('dqt_adminler', l.filter(function (a) { return a.kullanici !== kullanici; }));
+    return true;
+  };
   window.dqSifreDogrula = function (sifre) {
     if (!window.crypto || !window.crypto.subtle) return Promise.resolve(false);
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(sifre))).then(function (buf) {
@@ -260,8 +340,8 @@
     if (!o || !o.saat || Date.now() - o.saat > 8 * 3600 * 1000) return null;
     return o;
   };
-  window.dqOturumYaz = function (ad) {
-    dqYaz('dqt_oturum', { ad: ad, saat: Date.now() });
+  window.dqOturumYaz = function (ad, kullanici) {
+    dqYaz('dqt_oturum', { ad: ad, kullanici: kullanici || ad, saat: Date.now() });
   };
   window.dqOturumSil = function () {
     try { localStorage.removeItem('dqt_oturum'); } catch (e) {}

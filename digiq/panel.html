@@ -77,7 +77,7 @@
         <button class="sekme secili" id="sekmeTahta" role="tab" aria-selected="true">🖥️ Tahta Etkinlikleri</button>
         <button class="sekme" id="sekmeYonetim" role="tab" aria-selected="false">📋 Etkinlik Yönetimi</button>
         <button class="sekme" id="sekmeOlustur" role="tab" aria-selected="false">✍️ Etkinlik Oluştur</button>
-        <button class="sekme" id="sekmeOgrenci" role="tab" aria-selected="false">👥 Öğrenciler</button>
+        <button class="sekme" id="sekmeAdmin" role="tab" aria-selected="false">🛡️ Adminler</button>
         <button class="sekme" id="sekmeKod" role="tab" aria-selected="false">🔑 Giriş Kodları</button>
       </div>
 
@@ -107,7 +107,7 @@
           </div>
           <div class="tablo-kap">
             <table>
-              <thead><tr><th>Etkinlik</th><th>Durum</th><th>Sınıf / IPT</th><th>Kaynak</th><th>Tarih</th></tr></thead>
+              <thead><tr><th>Etkinlik</th><th>Durum</th><th>Sınıf / IPT</th><th>Kaynak</th><th>Tarih</th><th>İşlem</th></tr></thead>
               <tbody id="yonetimTablo"></tbody>
             </table>
           </div>
@@ -211,49 +211,40 @@
         </div>
       </div>
 
-      <!-- Öğrenciler -->
-      <div id="ogrenciBolum" hidden>
+      <!-- Adminler -->
+      <div id="adminBolum" hidden>
         <div class="kart">
           <div class="kart-ust">
-            <h2>Öğrenci ekle</h2>
-            <span class="not">Sınıf listesi</span>
+            <h2>Yeni admin ekle</h2>
+            <span class="not" id="adminYetkiNot">Yalnız ana admin</span>
           </div>
-          <form id="ogrenciForm" novalidate>
-            <div class="izgara-2" style="grid-template-columns:2fr 1fr 1fr">
+          <form id="adminForm" novalidate>
+            <div class="izgara-2">
               <label class="alan">
-                <span>Ad ve soyad</span>
-                <input class="girdi" id="ogAd" placeholder="örn. Elif Yılmaz" maxlength="50">
-                <small class="hata-metin" id="ogAdHata"></small>
+                <span>Kullanıcı adı</span>
+                <input class="girdi" id="adKullanici" placeholder="örn. ayse.ogretmen" maxlength="40">
+                <small class="hata-metin" id="adKullaniciHata"></small>
               </label>
               <label class="alan">
-                <span>Sınıf</span>
-                <select class="sec" id="ogSinif">
-                  <option value="">Seç</option>
-                  <option>1</option><option>2</option><option>3</option><option>4</option>
-                  <option>5</option><option>6</option><option>7</option>
-                </select>
-                <small class="hata-metin" id="ogSinifHata"></small>
-              </label>
-              <label class="alan">
-                <span>Okul no</span>
-                <input class="girdi" id="ogNo" inputmode="numeric" placeholder="örn. 106" maxlength="6">
-                <small class="hata-metin" id="ogNoHata"></small>
+                <span>Şifre</span>
+                <input class="girdi" id="adSifre" type="password" placeholder="En az 4 karakter" maxlength="60">
+                <small class="hata-metin" id="adSifreHata"></small>
               </label>
             </div>
-            <p class="uyari" id="ogHata" role="alert" hidden></p>
-            <button class="btn" type="submit" style="margin-top:12px">＋ Öğrenciyi ekle</button>
+            <p class="uyari" id="adHata" role="alert" hidden></p>
+            <button class="btn yesil" type="submit" style="margin-top:12px" id="adEkleBtn">＋ Admin ekle</button>
           </form>
         </div>
 
         <div class="kart">
           <div class="kart-ust">
-            <h2>Sınıf listesi</h2>
-            <span class="not" id="ogrenciSayi">—</span>
+            <h2>Admin listesi</h2>
+            <span class="not" id="adminSayi">—</span>
           </div>
           <div class="tablo-kap">
             <table>
-              <thead><tr><th>Ad soyad</th><th>Sınıf</th><th>No</th><th>Puan</th><th>İşlem</th></tr></thead>
-              <tbody id="ogrenciTablo"></tbody>
+              <thead><tr><th>Kullanıcı adı</th><th>Tür</th><th>Eklenme</th><th>İşlem</th></tr></thead>
+              <tbody id="adminTablo"></tbody>
             </table>
           </div>
         </div>
@@ -289,6 +280,59 @@
   </main>
 </div>
 
+<div id="duzenleKat" aria-hidden="true" style="position:fixed;inset:0;z-index:130;background:rgba(8,12,24,.7);display:none;align-items:center;justify-content:center;padding:16px">
+  <div style="position:relative;width:min(640px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.5)">
+    <button type="button" id="duzenleKapat" style="position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:#1e293b;color:#fff;font-size:16px;cursor:pointer">✕</button>
+    <h2 style="margin:0 0 12px;color:var(--lacivert)">Etkinliği düzenle</h2>
+    <form id="duzenleForm" novalidate>
+      <input type="hidden" id="duId">
+      <label class="alan"><span>Etkinlik adı</span><input class="girdi" id="duAd" maxlength="80"><small class="hata-metin" id="duAdHata"></small></label>
+      <label class="alan"><span>Konu</span><input class="girdi" id="duKonu" maxlength="120"><small class="hata-metin" id="duKonuHata"></small></label>
+      <label class="alan"><span>Durum</span>
+        <select class="sec" id="duDurum">
+          <option value="onaylandi">Onaylandı</option>
+          <option value="bekliyor">Onay bekliyor</option>
+          <option value="reddedildi">Reddedildi</option>
+        </select>
+      </label>
+      <div class="alan">
+        <span>Sınıflar</span>
+        <div class="secimler" id="duSiniflar">
+          <label class="secim"><input type="checkbox" value="1"><span>1</span></label>
+          <label class="secim"><input type="checkbox" value="2"><span>2</span></label>
+          <label class="secim"><input type="checkbox" value="3"><span>3</span></label>
+          <label class="secim"><input type="checkbox" value="4"><span>4</span></label>
+          <label class="secim"><input type="checkbox" value="5"><span>5</span></label>
+          <label class="secim"><input type="checkbox" value="6"><span>6</span></label>
+          <label class="secim"><input type="checkbox" value="7"><span>7</span></label>
+        </div>
+      </div>
+      <div class="alan">
+        <span>IPT kategorileri</span>
+        <div class="secimler" id="duIptler">
+          <label class="secim"><input type="checkbox" value="2"><span>2</span></label>
+          <label class="secim"><input type="checkbox" value="3"><span>3</span></label>
+          <label class="secim"><input type="checkbox" value="4"><span>4</span></label>
+          <label class="secim"><input type="checkbox" value="5"><span>5</span></label>
+          <label class="secim"><input type="checkbox" value="6"><span>6</span></label>
+          <label class="secim"><input type="checkbox" value="7"><span>7</span></label>
+          <label class="secim"><input type="checkbox" value="arac"><span>Araç</span></label>
+        </div>
+      </div>
+      <div class="izgara-2">
+        <label class="alan"><span>Açılış tarihi</span><input class="girdi" id="duAcilis" type="date"></label>
+        <label class="alan"><span>Kapanış tarihi</span><input class="girdi" id="duKapanis" type="date"></label>
+      </div>
+      <label class="alan"><span>Red nedeni (isteğe bağlı)</span><textarea class="metin" id="duRed" maxlength="200"></textarea></label>
+      <p class="uyari" id="duHata" role="alert" hidden></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn yesil" type="submit">💾 Kaydet</button>
+        <button class="btn ikincil" type="button" id="duIptal">İptal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="oynatKat" aria-hidden="true">
   <div class="pencere">
     <button class="kapat" id="oynatKapat" title="Kapat" aria-label="Kapat">✕</button>
@@ -312,7 +356,7 @@
     panelEkran.hidden = false;
     var ad = (oturum && oturum.ad) ? oturum.ad : 'Öğretmen';
     document.getElementById('hosgeldin').textContent = 'Hoş geldin, ' + ad + ' · Bilfen Kurtköy Kampüsü';
-    cizTahta(); cizYonetim(); cizOzel(); cizOgrenci(); cizKod();
+    cizTahta(); cizYonetim(); cizOzel(); cizAdmin(); cizKod();
   }
   if (oturum) panelAc();
 
@@ -342,20 +386,26 @@
     if (!gecerli) { hata.hidden = false; hata.textContent = 'Giriş yapılamadı. Alanları kontrol et.'; return; }
     var btn = girisForm.querySelector('button[type="submit"]');
     btn.disabled = true;
-    dqSifreDogrula(sif).then(function (dogru) {
+    dqAdminDogrula(ep, sif).then(function (admin) {
       btn.disabled = false;
-      if (!dogru) {
-        alanHata('sifreHata', 'Şifre hatalı.');
+      if (!admin) {
+        alanHata('sifreHata', 'Kullanıcı adı veya şifre hatalı.');
         hata.hidden = false;
-        hata.textContent = 'Giriş yapılamadı. Şifreyi kontrol et.';
+        hata.textContent = 'Giriş yapılamadı. Bilgileri kontrol et.';
         document.getElementById('sifre').value = '';
         return;
       }
-      oturum = { ad: ep.replace(/[._-]+/g, ' ').replace(/\b\w/g, function (h) { return h.toUpperCase(); }), kullanici: ep };
-      dqOturumYaz(oturum.ad);
+      var ad = ep.replace(/[._-]+/g, ' ').replace(/\b\w/g, function (h) { return h.toUpperCase(); });
+      oturum = { ad: ad, kullanici: ep, ana: !!admin.ana };
+      dqOturumYaz(ad, ep);
       oturum = dqOturum();
+      if (oturum) { oturum.ana = !!admin.ana; }
       dqBildir('Giriş başarılı. Panele hoş geldin.');
       panelAc();
+    }).catch(function () {
+      btn.disabled = false;
+      hata.hidden = false;
+      hata.textContent = 'Giriş yapılamadı. İnterneti kontrol et.';
     });
   });
 
@@ -370,7 +420,7 @@
   /* ---------- Sekmeler ---------- */
   var sekmeler = [
     ['sekmeTahta', 'tahtaBolum'], ['sekmeYonetim', 'yonetimBolum'], ['sekmeOlustur', 'olusturBolum'],
-    ['sekmeOgrenci', 'ogrenciBolum'], ['sekmeKod', 'kodBolum']
+    ['sekmeAdmin', 'adminBolum'], ['sekmeKod', 'kodBolum']
   ];
   sekmeler.forEach(function (s) {
     document.getElementById(s[0]).addEventListener('click', function () {
@@ -477,7 +527,7 @@
 
   function cizYonetim() {
     var govde = document.getElementById('yonetimTablo');
-    govde.innerHTML = '<tr><td colspan="5">Etkinlikler yükleniyor…</td></tr>';
+          govde.innerHTML = '<tr><td colspan="6">Etkinlikler yükleniyor…</td></tr>';
     document.getElementById('yonetimOzet').textContent = 'Yükleniyor…';
     return dqEtkinliklerTumu().then(function (liste) {
       liste.sort(function (a, b) {
@@ -491,7 +541,7 @@
         'Son yenileme: ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
       govde.innerHTML = '';
       if (!liste.length) {
-        govde.innerHTML = '<tr><td colspan="5">Havuzda kayıt yok.</td></tr>';
+        govde.innerHTML = '<tr><td colspan="6">Havuzda kayıt yok.</td></tr>';
         return;
       }
       liste.forEach(function (e) {
@@ -500,11 +550,13 @@
           '<td>' + durumRozet(e.durum) + '</td>' +
           '<td>' + dqKacis(seviyeKisa(e)) + '</td>' +
           '<td>' + dqKacis(e.tip === 'drive' ? 'Bağlantı' : (e.tip === 'kod' ? 'Kod' : 'Dosya')) + '</td>' +
-          '<td>' + (e.onayTarihi ? dqTarih(e.onayTarihi) : '—') + '</td>';
+          '<td>' + (e.onayTarihi ? dqTarih(e.onayTarihi) : '—') + '</td>' +
+          '<td><button type="button" class="btn kucuk duzenle-btn" data-id="' + dqKacis(e.id) + '">✏️ Düzenle</button></td>';
+        tr.querySelector('.duzenle-btn').addEventListener('click', function () { duzenleAc(e.id); });
         govde.appendChild(tr);
       });
     }).catch(function () {
-      govde.innerHTML = '<tr><td colspan="5">Etkinlikler alınamadı. İnterneti kontrol edip yenile.</td></tr>';
+      govde.innerHTML = '<tr><td colspan="6">Etkinlikler alınamadı. İnterneti kontrol edip yenile.</td></tr>';
       document.getElementById('yonetimOzet').textContent = 'Yüklenemedi';
     });
   }
@@ -587,57 +639,155 @@
     });
   }
 
-  /* ---------- Öğrenciler ---------- */
-  document.getElementById('ogrenciForm').addEventListener('submit', function (e) {
+  /* ---------- Adminler ---------- */
+  function adminMi() { return !!(oturum && oturum.ana); }
+
+  document.getElementById('adminForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var hata = document.getElementById('ogHata');
+    var hata = document.getElementById('adHata');
     hata.hidden = true;
-    ['ogAdHata', 'ogSinifHata', 'ogNoHata'].forEach(function (id) { alanHata(id, ''); });
+    alanHata('adKullaniciHata', '');
+    alanHata('adSifreHata', '');
 
-    var ad = document.getElementById('ogAd').value.trim().replace(/\s+/g, ' ');
-    var sinif = document.getElementById('ogSinif').value;
-    var no = document.getElementById('ogNo').value.trim();
+    var kullanici = document.getElementById('adKullanici').value.trim();
+    var sifre = document.getElementById('adSifre').value;
     var gecerli = true;
+    if (kullanici.length < 3) { alanHata('adKullaniciHata', 'Kullanıcı adı en az 3 karakter.'); gecerli = false; }
+    if (sifre.length < 4) { alanHata('adSifreHata', 'Şifre en az 4 karakter.'); gecerli = false; }
+    if (!gecerli) { hata.hidden = false; hata.textContent = 'Admin eklenemedi. Alanları kontrol et.'; return; }
+    if (!adminMi()) { hata.hidden = false; hata.textContent = 'Yalnız ana admin yeni admin ekleyebilir.'; return; }
 
-    if (ad.length < 3 || ad.indexOf(' ') === -1) { alanHata('ogAdHata', 'Ad ve soyad yaz (en az iki kelime).'); gecerli = false; }
-    if (!sinif) { alanHata('ogSinifHata', 'Sınıf seç.'); gecerli = false; }
-    if (!/^\d{1,6}$/.test(no)) { alanHata('ogNoHata', 'Okul no yalnızca rakam olmalı.'); gecerli = false; }
-    if (!gecerli) { hata.hidden = false; hata.textContent = 'Öğrenci eklenemedi. İşaretli alanları düzelt.'; return; }
-
-    var liste = dqOgrenciler();
-    if (liste.some(function (o) { return String(o.no) === no; })) {
-      alanHata('ogNoHata', 'Bu okul no zaten listede.');
-      hata.hidden = false; hata.textContent = 'Öğrenci eklenemedi. Okul no benzersiz olmalı.';
-      return;
-    }
-    liste.push({ id: 'o' + Date.now(), ad: ad, no: no, sinif: Number(sinif), puan: 0 });
-    dqYaz('dqt_ogrenciler', liste);
-    this.reset();
-    cizOgrenci();
-    dqBildir(ad + ' listeye eklendi.');
+    var btn = document.getElementById('adEkleBtn');
+    btn.disabled = true;
+    dqAdminEkle(kullanici, sifre).then(function () {
+      btn.disabled = false;
+      document.getElementById('adminForm').reset();
+      cizAdmin();
+      dqBildir(kullanici + ' admin olarak eklendi.');
+    }).catch(function (err) {
+      btn.disabled = false;
+      hata.hidden = false;
+      hata.textContent = err && err.message ? err.message : 'Admin eklenemedi.';
+    });
   });
 
-  function cizOgrenci() {
-    var liste = dqOgrenciler();
-    var govde = document.getElementById('ogrenciTablo');
-    document.getElementById('ogrenciSayi').textContent = liste.length + ' öğrenci';
+  function cizAdmin() {
+    var liste = window.dqAdminlar().slice().sort(function (a, b) {
+      if (a.ana !== b.ana) return a.ana ? -1 : 1;
+      return String(a.kullanici).localeCompare(String(b.kullanici));
+    });
+    var govde = document.getElementById('adminTablo');
+    document.getElementById('adminSayi').textContent = liste.length + ' admin';
+    var yetkiNot = document.getElementById('adminYetkiNot');
+    if (yetkiNot) yetkiNot.textContent = adminMi() ? 'Ana admin yetkisi' : 'Salt okunur';
+    var form = document.getElementById('adminForm');
+    if (form) {
+      Array.prototype.forEach.call(form.querySelectorAll('input,button'), function (el) { el.disabled = !adminMi(); });
+    }
     govde.innerHTML = '';
     if (!liste.length) {
-      govde.innerHTML = '<tr><td colspan="5">Liste boş. Yukarıdaki formdan öğrenci ekle.</td></tr>';
+      govde.innerHTML = '<tr><td colspan="4">Admin yok.</td></tr>';
       return;
     }
-    liste.slice().sort(function (a, b) { return a.sinif - b.sinif || Number(a.no) - Number(b.no); }).forEach(function (o) {
+    liste.forEach(function (a) {
       var tr = document.createElement('tr');
-      tr.innerHTML = '<td><b>' + dqKacis(o.ad) + '</b></td><td>' + o.sinif + '. sınıf</td><td>' + dqKacis(o.no) + '</td><td>⭐ ' + (o.puan || 0) + '</td><td><button type="button" class="btn kirmizi kucuk">Sil</button></td>';
-      tr.querySelector('button').addEventListener('click', function () {
-        if (!confirm(o.ad + ' listeden silinsin mi?')) return;
-        dqYaz('dqt_ogrenciler', dqOgrenciler().filter(function (x) { return x.id !== o.id; }));
-        cizOgrenci();
-        dqBildir('Öğrenci silindi.');
-      });
+      var eklenme = a.eklenme ? dqTarih(a.eklenme) : '—';
+      var islem = a.ana
+        ? '<span class="not">Silinemez</span>'
+        : (adminMi()
+            ? '<button type="button" class="btn kirmizi kucuk admin-sil-btn" data-k="' + dqKacis(a.kullanici) + '">Sil</button>'
+            : '<span class="not">—</span>');
+      tr.innerHTML = '<td><b>' + dqKacis(a.kullanici) + '</b></td>' +
+        '<td>' + (a.ana ? '<span class="rozet tamam">Ana admin</span>' : '<span class="rozet">Admin</span>') + '</td>' +
+        '<td>' + eklenme + '</td>' +
+        '<td>' + islem + '</td>';
+      var btn = tr.querySelector('.admin-sil-btn');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var k = btn.getAttribute('data-k');
+          if (!confirm(k + ' admin listeden silinsin mi?')) return;
+          try { dqAdminSil(k); } catch (err) { dqBildir(err.message || 'Silinemedi.'); return; }
+          cizAdmin();
+          dqBildir(k + ' silindi.');
+        });
+      }
       govde.appendChild(tr);
     });
   }
+
+  /* ---------- Etkinlik düzenleme ---------- */
+  function duzenleAc(id) {
+    dqEtkinlikRawGetir(id).then(function (k) {
+      if (!k) { dqBildir('Etkinlik bulunamadı.'); return; }
+      document.getElementById('duId').value = k.id;
+      document.getElementById('duAd').value = k.ad || '';
+      document.getElementById('duKonu').value = k.konu || '';
+      document.getElementById('duDurum').value = k.durum || 'onaylandi';
+      document.getElementById('duAcilis').value = k.acilis ? String(k.acilis).slice(0, 10) : '';
+      document.getElementById('duKapanis').value = k.kapanis ? String(k.kapanis).slice(0, 10) : '';
+      document.getElementById('duRed').value = k.red_nedeni || '';
+      var sv = [];
+      try { sv = JSON.parse(k.seviyeler || '[]'); } catch (e) {}
+      var sinifSet = {}, iptSet = {}, arac = false;
+      sv.forEach(function (t) {
+        if (t === 'arac') arac = true;
+        else if (t.charAt(0) === 's') sinifSet[t.slice(1)] = true;
+        else if (t.charAt(0) === 'i') iptSet[t.slice(1)] = true;
+      });
+      document.querySelectorAll('#duSiniflar input').forEach(function (cb) { cb.checked = !!sinifSet[cb.value]; });
+      document.querySelectorAll('#duIptler input').forEach(function (cb) {
+        if (cb.value === 'arac') cb.checked = arac;
+        else cb.checked = !!iptSet[cb.value];
+      });
+      document.getElementById('duzenleKat').style.display = 'flex';
+      document.getElementById('duzenleKat').setAttribute('aria-hidden', 'false');
+    }).catch(function () { dqBildir('Etkinlik yüklenemedi.'); });
+  }
+  function duzenleKapat() {
+    document.getElementById('duzenleKat').style.display = 'none';
+    document.getElementById('duzenleKat').setAttribute('aria-hidden', 'true');
+  }
+  document.getElementById('duzenleKapat').addEventListener('click', duzenleKapat);
+  document.getElementById('duIptal').addEventListener('click', duzenleKapat);
+  document.getElementById('duzenleKat').addEventListener('click', function (ev) {
+    if (ev.target.id === 'duzenleKat') duzenleKapat();
+  });
+  document.getElementById('duzenleForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var hata = document.getElementById('duHata');
+    hata.hidden = true;
+    var id = document.getElementById('duId').value;
+    var ad = document.getElementById('duAd').value.trim();
+    if (ad.length < 3) { alanHata('duAdHata', 'Ad en az 3 karakter.'); hata.hidden = false; hata.textContent = 'Kaydedilemedi.'; return; }
+    alanHata('duAdHata', '');
+    var seviyeler = [];
+    document.querySelectorAll('#duSiniflar input:checked').forEach(function (cb) { seviyeler.push('s' + cb.value); });
+    document.querySelectorAll('#duIptler input:checked').forEach(function (cb) {
+      if (cb.value === 'arac') seviyeler.push('arac');
+      else seviyeler.push('i' + cb.value);
+    });
+    var yama = {
+      ad: ad,
+      konu: document.getElementById('duKonu').value.trim(),
+      durum: document.getElementById('duDurum').value,
+      seviyeler: JSON.stringify(seviyeler),
+      acilis: document.getElementById('duAcilis').value || null,
+      kapanis: document.getElementById('duKapanis').value || null,
+      red_nedeni: document.getElementById('duRed').value.trim() || null
+    };
+    var btn = this.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    dqEtkinlikGuncelle(id, yama).then(function () {
+      btn.disabled = false;
+      duzenleKapat();
+      cizYonetim(); cizTahta();
+      dqBildir('Etkinlik güncellendi: ' + ad);
+    }).catch(function (err) {
+      btn.disabled = false;
+      hata.hidden = false;
+      hata.textContent = (err && err.message) ? err.message : 'Güncellenemedi.';
+    });
+  });
 
   /* ---------- Kodlar ---------- */
   function cizKod() {
