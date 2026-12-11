@@ -26,7 +26,14 @@
 /* Eller panonun uzerinde kalsin: kart kenarina 41px / 46px bindirilir */
 .karakter-sol{left:50%;transform:translateX(calc(-1 * var(--kart-yari) - 100% + 41px))}
 .karakter-sag{left:50%;transform:translateX(calc(var(--kart-yari) - 46px))}
-.sahne{display:flex;align-items:center;justify-content:center;--karakter-yuk:clamp(320px,64vh,560px)}
+.sahne{
+  display:flex;align-items:center;justify-content:center;--karakter-yuk:clamp(320px,64vh,560px);
+  background:#eaf3fb url("assets/web/arka-plan.webp") center / cover no-repeat;
+}
+.sahne::before,.sahne::after{display:none}
+@media (max-width:820px){
+  .sahne{background-position:left center}
+}
 .kapi-kart{
   position:relative;z-index:3;width:var(--kart-en);margin:auto;
   background:var(--yuzey);
@@ -248,8 +255,8 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
     </div>
   </header>
 
-  <img class="karakter karakter-sol" src="assets/web/dqt-erkek.png" alt="" aria-hidden="true" width="254" height="514">
-  <img class="karakter karakter-sag" src="assets/web/dqt-kiz.png" alt="" aria-hidden="true" width="243" height="500">
+  <img class="karakter karakter-sol" src="assets/web/dqt-erkek.png" alt="" aria-hidden="true" width="253" height="513">
+  <img class="karakter karakter-sag" src="assets/web/dqt-kiz.png" alt="" aria-hidden="true" width="239" height="499">
 
   <main class="kapi-kart" id="kapiKart" aria-labelledby="kapiBaslik">
     <div class="portre-ikili" aria-hidden="true">
