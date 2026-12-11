@@ -75,6 +75,7 @@
 
       <div class="sekmeler" role="tablist" aria-label="Panel bölümleri">
         <button class="sekme secili" id="sekmeTahta" role="tab" aria-selected="true">🖥️ Tahta Etkinlikleri</button>
+        <button class="sekme" id="sekmeOnay" role="tab" aria-selected="false">✅ Onay Bekleyenler <span id="onaySayi" style="display:none;min-width:20px;padding:1px 6px;border-radius:999px;background:#dc2626;color:#fff;font-size:.7rem;font-weight:800"></span></button>
         <button class="sekme" id="sekmeYonetim" role="tab" aria-selected="false">📋 Etkinlik Yönetimi</button>
         <button class="sekme" id="sekmeOlustur" role="tab" aria-selected="false">✍️ Etkinlik Oluştur</button>
         <button class="sekme" id="sekmeAdmin" role="tab" aria-selected="false">🛡️ Adminler</button>
@@ -90,6 +91,22 @@
           </div>
           <p style="font-size:.82rem;color:var(--yazi-ince)">Liste öğrenci havuzundaki gerçek etkinliklerden gelir. “Tahtada aç” düğmesi etkinliği bu pencerede başlatır.</p>
           <div class="etkinlik-izgara" id="tahtaListe"></div>
+        </div>
+      </div>
+
+      <!-- Onay -->
+      <div id="onayBolum" hidden>
+        <div class="kart">
+          <div class="kart-ust">
+            <h2>Onay bekleyen etkinlikler</h2>
+            <span class="not" id="onayOzet">Yükleniyor…</span>
+          </div>
+          <p style="font-size:.82rem;color:var(--yazi-ince)">Yeni gönderilen etkinlikler burada listelenir. “▶ Önizle” ile içeriği aç, “✏️ Düzenle” ile kodu düzelt, sonra “✓ Yayına al” düğmesine bas. Yayına alınan etkinlik öğrenci havuzunda görünür.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
+            <button class="btn ikincil kucuk" type="button" id="onayYenile">🔄 Listeyi yenile</button>
+            <span class="not" id="onayZaman"></span>
+          </div>
+          <div class="etkinlik-izgara" id="onayListe"></div>
         </div>
       </div>
 
@@ -339,8 +356,10 @@
         <input type="hidden" id="duIcerikVardi">
       </div>
       <p class="uyari" id="duHata" role="alert" hidden></p>
+      <input type="hidden" id="duEskiDurum">
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
         <button class="btn yesil" type="submit">💾 Kaydet</button>
+        <button class="btn yesil" type="button" id="duYayinla">✓ Yayına al</button>
         <button class="btn ikincil" type="button" id="duIptal">İptal</button>
       </div>
     </form>
@@ -355,7 +374,7 @@
 </div>
 
 <div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
-<script src="assets/tasarim.js?v=10"></script>
+<script src="assets/tasarim.js?v=11"></script>
 <script>
 (function () {
   'use strict';
@@ -372,7 +391,7 @@
     if (oturum) { oturum.ana = dqAnaAdminMi(oturum.kullanici || oturum.ad); }
     var ad = (oturum && oturum.ad) ? oturum.ad : 'Öğretmen';
     document.getElementById('hosgeldin').textContent = 'Hoş geldin, ' + ad + ' · Bilfen Kurtköy Kampüsü';
-    cizTahta(); cizYonetim(); cizOzel(); cizAdmin(); cizKod();
+    cizTahta(); cizOnay(); cizYonetim(); cizOzel(); cizAdmin(); cizKod();
   }
   if (oturum) panelAc();
 
@@ -435,8 +454,8 @@
 
   /* ---------- Sekmeler ---------- */
   var sekmeler = [
-    ['sekmeTahta', 'tahtaBolum'], ['sekmeYonetim', 'yonetimBolum'], ['sekmeOlustur', 'olusturBolum'],
-    ['sekmeAdmin', 'adminBolum'], ['sekmeKod', 'kodBolum']
+    ['sekmeTahta', 'tahtaBolum'], ['sekmeOnay', 'onayBolum'], ['sekmeYonetim', 'yonetimBolum'],
+    ['sekmeOlustur', 'olusturBolum'], ['sekmeAdmin', 'adminBolum'], ['sekmeKod', 'kodBolum']
   ];
   sekmeler.forEach(function (s) {
     document.getElementById(s[0]).addEventListener('click', function () {
@@ -534,6 +553,77 @@
     });
   }
 
+  /* ---------- Onay ---------- */
+  function onayla(e) {
+    if (!confirm('“' + e.ad + '” etkinliği yayına alınsın mı?\nYayına alınınca öğrenci havuzunda görünür.')) return;
+    dqEtkinlikGuncelle(e.id, { durum: 'onaylandi', onay_tarihi: new Date().toISOString() })
+      .then(function () {
+        cizOnay(); cizYonetim(); cizTahta();
+        dqBildir('Yayına alındı: ' + e.ad);
+      }).catch(function () { dqBildir('Etkinlik yayına alınamadı.'); });
+  }
+
+  function reddet(e) {
+    var neden = prompt('“' + e.ad + '” neden reddedilsin? Kısa bir açıklama yaz.', 'Etkinlik düzenlenmeli.');
+    if (neden === null) return;
+    dqEtkinlikGuncelle(e.id, { durum: 'reddedildi', red_nedeni: neden.trim() || 'Admin tarafından reddedildi.' })
+      .then(function () {
+        cizOnay(); cizYonetim();
+        dqBildir('Reddedildi: ' + e.ad);
+      }).catch(function () { dqBildir('Etkinlik reddedilemedi.'); });
+  }
+
+  function cizOnay() {
+    var kutu = document.getElementById('onayListe');
+    if (!kutu) return Promise.resolve();
+    kutu.innerHTML = '<p class="not">Onay bekleyen etkinlikler yükleniyor…</p>';
+    document.getElementById('onayOzet').textContent = 'Yükleniyor…';
+    return dqEtkinliklerTumu().then(function (liste) {
+      var bekleyen = liste.filter(function (e) { return e.durum === 'bekliyor'; });
+      var sayi = document.getElementById('onaySayi');
+      if (sayi) {
+        sayi.textContent = String(bekleyen.length);
+        sayi.style.display = bekleyen.length ? 'inline-block' : 'none';
+      }
+      document.getElementById('onayOzet').textContent = bekleyen.length + ' etkinlik onay bekliyor';
+      document.getElementById('onayZaman').textContent =
+        'Son yenileme: ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      kutu.innerHTML = '';
+      if (!bekleyen.length) {
+        kutu.innerHTML = '<div class="bos-durum"><span class="buyuk">✅</span>Onay bekleyen etkinlik yok. Yeni gönderiler burada listelenir.</div>';
+        return;
+      }
+      bekleyen.forEach(function (e) {
+        var b = document.createElement('div');
+        b.className = 'etkinlik-kart';
+        b.innerHTML = kapakHtml(e) +
+          '<span class="etkinlik-govde"><h3>' + dqKacis(e.ad) + '</h3><p>' + dqKacis(e.aciklama) + '</p>' +
+          '<span class="not" style="font-size:.74rem">' + dqKacis(seviyeKisa(e)) + ' · ' + (e.tip === 'drive' ? 'Bağlantı' : 'Dosya') + '</span>' +
+          (e.ogretmenAd || e.gonderimTarihi
+            ? '<span class="not" style="font-size:.72rem">Gönderen: ' + dqKacis(e.ogretmenAd || 'Bilinmiyor') + (e.gonderimTarihi ? ' · ' + dqTarih(e.gonderimTarihi) : '') + '</span>'
+            : '') +
+          '<span class="etkinlik-alt">' +
+          '<button class="btn ikincil kucuk" type="button" data-islem="onizle">▶ Önizle</button>' +
+          '<button class="btn ikincil kucuk" type="button" data-islem="duzenle">✏️ Düzenle</button>' +
+          '<button class="btn yesil kucuk" type="button" data-islem="onayla">✓ Yayına al</button>' +
+          '<button class="btn kirmizi kucuk" type="button" data-islem="reddet">✕ Reddet</button>' +
+          '</span></span>';
+        b.querySelector('[data-islem="onizle"]').addEventListener('click', function () { etkinlikAc(e); });
+        b.querySelector('[data-islem="duzenle"]').addEventListener('click', function () { duzenleAc(e.id); });
+        b.querySelector('[data-islem="onayla"]').addEventListener('click', function () { onayla(e); });
+        b.querySelector('[data-islem="reddet"]').addEventListener('click', function () { reddet(e); });
+        kutu.appendChild(b);
+      });
+    }).catch(function () {
+      kutu.innerHTML = '<div class="bos-durum">Etkinlikler alınamadı. İnterneti kontrol edip yenile.</div>';
+      document.getElementById('onayOzet').textContent = 'Yüklenemedi';
+    });
+  }
+  document.getElementById('onayYenile').addEventListener('click', function () {
+    cizOnay();
+    dqBildir('Onay listesi yenilendi.');
+  });
+
   /* ---------- Yönetim ---------- */
   function durumRozet(d) {
     if (d === 'bekliyor') return '<span class="rozet ipt">⏳ Onay bekliyor</span>';
@@ -567,8 +657,11 @@
           '<td>' + dqKacis(seviyeKisa(e)) + '</td>' +
           '<td>' + dqKacis(e.tip === 'drive' ? 'Bağlantı' : (e.tip === 'kod' ? 'Kod' : 'Dosya')) + '</td>' +
           '<td>' + (e.onayTarihi ? dqTarih(e.onayTarihi) : '—') + '</td>' +
-          '<td><button type="button" class="btn kucuk duzenle-btn" data-id="' + dqKacis(e.id) + '">✏️ Düzenle</button></td>';
+          '<td><button type="button" class="btn kucuk duzenle-btn" data-id="' + dqKacis(e.id) + '">✏️ Düzenle</button>' +
+          (e.durum === 'bekliyor' ? ' <button type="button" class="btn yesil kucuk onay-btn">✓ Yayına al</button>' : '') + '</td>';
         tr.querySelector('.duzenle-btn').addEventListener('click', function () { duzenleAc(e.id); });
+        var onayBtn = tr.querySelector('.onay-btn');
+        if (onayBtn) onayBtn.addEventListener('click', function () { onayla(e); });
         govde.appendChild(tr);
       });
     }).catch(function () {
@@ -580,6 +673,7 @@
   document.getElementById('yonetimYenile').addEventListener('click', function () {
     cizYonetim();
     cizTahta();
+    cizOnay();
     dqBildir('Etkinlik listesi yenilendi.');
   });
 
@@ -739,6 +833,7 @@
       document.getElementById('duAd').value = k.ad || '';
       document.getElementById('duKonu').value = k.konu || '';
       document.getElementById('duDurum').value = k.durum || 'onaylandi';
+      document.getElementById('duEskiDurum').value = k.durum || 'onaylandi';
       document.getElementById('duAcilis').value = k.acilis ? String(k.acilis).slice(0, 10) : '';
       document.getElementById('duKapanis').value = k.kapanis ? String(k.kapanis).slice(0, 10) : '';
       document.getElementById('duRed').value = k.red_nedeni || '';
@@ -821,6 +916,10 @@
   }
   document.getElementById('duzenleKapat').addEventListener('click', duzenleKapat);
   document.getElementById('duIptal').addEventListener('click', duzenleKapat);
+  document.getElementById('duYayinla').addEventListener('click', function () {
+    document.getElementById('duDurum').value = 'onaylandi';
+    document.getElementById('duzenleForm').requestSubmit();
+  });
   document.getElementById('duzenleKat').addEventListener('click', function (ev) {
     if (ev.target.id === 'duzenleKat') duzenleKapat();
   });
@@ -839,6 +938,7 @@
       else seviyeler.push('i' + cb.value);
     });
     var icerik = document.getElementById('duIcerik').value.trim();
+    var onayTarihiYaz = null;
     if (!icerik && document.getElementById('duIcerikVardi').value === '1') {
       hata.hidden = false;
       hata.textContent = 'Etkinlik kodu boş olamaz. Kodu yaz ya da dosyadan yükle.';
@@ -849,6 +949,11 @@
       hata.textContent = 'Etkinlik kodu 5 MB sınırını geçiyor.';
       return;
     }
+    if (document.getElementById('duDurum').value === 'onaylandi' &&
+        document.getElementById('duEskiDurum').value !== 'onaylandi') {
+      /* Etkinlik ilk kez yayına alınıyor: onay tarihini yaz. */
+      onayTarihiYaz = new Date().toISOString();
+    }
     var yama = {
       ad: ad,
       konu: document.getElementById('duKonu').value.trim(),
@@ -858,6 +963,7 @@
       kapanis: document.getElementById('duKapanis').value || null,
       red_nedeni: document.getElementById('duRed').value.trim() || null,
       icerik: icerik,
+      onay_tarihi: onayTarihiYaz || undefined,
       tip: /^https?:\/\//i.test(icerik)
         ? 'drive'
         : (document.getElementById('duTip').value === 'kod' ? 'kod' : 'dosya')
@@ -867,7 +973,7 @@
     dqEtkinlikGuncelle(id, yama).then(function () {
       btn.disabled = false;
       duzenleKapat();
-      cizYonetim(); cizTahta();
+      cizYonetim(); cizTahta(); cizOnay();
       dqBildir('Etkinlik güncellendi: ' + ad);
     }).catch(function (err) {
       btn.disabled = false;

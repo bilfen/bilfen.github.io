@@ -104,7 +104,8 @@
       siniflar: siniflar, iptler: iptler, arac: arac,
       sure: '', tur: 'Etkinlik', gorsel: o.gorsel || '',
       tip: o.tip || 'dosya', durum: o.durum || 'onaylandi',
-      onayTarihi: o.onay_tarihi || ''
+      onayTarihi: o.onay_tarihi || '',
+      ogretmenAd: o.ogretmen_ad || '', gonderimTarihi: o.olusturma_tarihi || ''
     };
   }
 
@@ -129,7 +130,7 @@
 
   /* Havuzdaki tüm kayıtlar: onaylı ve onay bekleyen (öğretmen paneli) */
   window.dqEtkinliklerTumu = function () {
-    var secim = 'id,ad,konu,seviyeler,tip,gorsel,durum,onay_tarihi,acilis,kapanis';
+    var secim = 'id,ad,konu,seviyeler,tip,gorsel,durum,onay_tarihi,acilis,kapanis,ogretmen_ad,olusturma_tarihi';
     return dqEtkinlikOku('durum=in.(onaylandi,bekliyor)&order=onay_tarihi.desc.nullslast&limit=500', secim)
       .catch(function () {
         return dqEtkinlikOku('durum=in.(onaylandi,bekliyor)&order=id.desc&limit=500', secim);
