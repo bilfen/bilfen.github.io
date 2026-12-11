@@ -124,9 +124,6 @@ html[data-tema="koyu"] .ipt-yazi{color:#c6d2ea}
 html[data-tema="koyu"] .ipt-haft:has(input:checked){background:linear-gradient(180deg,#1b2740,#16203a)}
 .ipt-alan[data-pasif="1"] .ipt-izgara{opacity:.45;filter:grayscale(.5)}
 .ipt-alan[data-pasif="1"] .ipt-haft{cursor:not-allowed}
-.ipucu-satir{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:.74rem;font-weight:700;color:var(--yazi-ince)}
-.ipucu-satir::before{content:'ℹ';display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#e0ecff;color:var(--mavi);font-size:.66rem;font-style:normal}
-.ipucu-satir[hidden]{display:none}
 
 /* Aylık kod */
 .kod-aciklama{font-size:.74rem;font-weight:600;color:var(--yazi-ince);margin-bottom:8px}
@@ -306,7 +303,6 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
           <label class="ipt-haft"><input type="radio" name="ipt" value="6"><span class="ipt-yazi">IPT 6</span></label>
           <label class="ipt-haft"><input type="radio" name="ipt" value="7"><span class="ipt-yazi">IPT 7</span></label>
         </div>
-        <p class="ipucu-satir" id="iptIpucu">1. sınıf için İPT seçimi gerekmiyor.</p>
       </section>
 
       <section class="adim" aria-labelledby="baslikKod">
@@ -365,7 +361,6 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
   var siniflar = Array.prototype.slice.call(document.querySelectorAll('input[name="sinif"]'));
   var iptler = Array.prototype.slice.call(document.querySelectorAll('input[name="ipt"]'));
   var iptAlan = document.getElementById('iptAlan');
-  var iptIpucu = document.getElementById('iptIpucu');
   var kod = document.getElementById('kod');
   var devam = document.getElementById('devam');
   var hata = document.getElementById('hata');
@@ -389,7 +384,6 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
       i.disabled = !!birinci;
       if (birinci) i.checked = false;
     });
-    iptIpucu.style.color = birinci ? 'var(--mavi)' : '';
   }
 
   siniflar.forEach(function (r) {
