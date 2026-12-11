@@ -19,16 +19,20 @@
   max-width:none;padding:0;z-index:5;
 }
 .karakter{
-  position:absolute;bottom:0;z-index:2;height:var(--karakter-yuk);width:auto;
+  position:absolute;bottom:0;z-index:4;height:var(--karakter-yuk);width:auto;
   pointer-events:none;user-select:none;
   filter:drop-shadow(0 20px 22px rgba(15,31,75,.2));
 }
-/* Kart karakterlerin onunde durur: govde kenari kartin arkasinda kalir */
-.karakter-sol{left:50%;transform:translateX(calc(-1 * var(--kart-yari) - 100% + 36px))}
-/* Kiz karti tutar: eli kartin kenari uzerinde kalir */
+/* Iki karakter de karti tutar: parmaklar kartin kenari uzerine gelir.
+   (264 / 526) ve (45 / 533): resimdeki pano kenarinin yeri.
+   El, kartin 4px icinde kalir. */
+.karakter-sol{
+  left:50%;
+  transform:translateX(calc(-1 * var(--kart-yari) + 4px - (var(--karakter-yuk) * (264 / 526))));
+}
 .karakter-sag{
-  left:50%;z-index:4;height:calc(var(--karakter-yuk) * .95);
-  transform:translateX(calc(var(--kart-yari) - 24px));
+  left:50%;
+  transform:translateX(calc(var(--kart-yari) - 4px - (var(--karakter-yuk) * (45 / 533))));
 }
 .sahne{
   display:flex;align-items:center;justify-content:center;--karakter-yuk:clamp(320px,64vh,560px);
@@ -178,14 +182,12 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
 }
 .sayfa-linkler a:hover{color:var(--lacivert-2);background:#fff}
 
-/* Mobilde yüzler kaybolmasın */
+/* Mobilde yüzler kaybolmasın: karakterler ekran kenarına taşmasın */
 @media (max-width:1320px){
-  .karakter{--karakter-yuk:clamp(300px,54vh,450px)}
+  .karakter{--karakter-yuk:clamp(290px,50vh,400px)}
 }
 @media (max-width:1180px){
-  .karakter{--karakter-yuk:clamp(250px,42vh,340px)}
-  .karakter-sol{transform:translateX(calc(-1 * var(--kart-yari) - 100% + 34px))}
-  .karakter-sag{transform:translateX(calc(var(--kart-yari) - 16px))}
+  .karakter{--karakter-yuk:clamp(200px,30vh,250px)}
 }
 @media (max-width:980px){
   .karakter{display:none}
@@ -255,13 +257,13 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
     </div>
   </header>
 
-  <img class="karakter karakter-sol" src="assets/web/dqt-erkek.png?v=4" alt="" aria-hidden="true" width="297" height="965">
-  <img class="karakter karakter-sag" src="assets/web/dqt-kiz.png?v=5" alt="" aria-hidden="true" width="530" height="1137">
+  <img class="karakter karakter-sol" src="assets/web/dqt-erkek.png?v=6" alt="" aria-hidden="true" width="289" height="526">
+  <img class="karakter karakter-sag" src="assets/web/dqt-kiz.png?v=6" alt="" aria-hidden="true" width="302" height="533">
 
   <main class="kapi-kart" id="kapiKart" aria-labelledby="kapiBaslik">
     <div class="portre-ikili" aria-hidden="true">
-      <img src="assets/web/dqt-erkek-portre.png?v=4" alt="" width="64" height="64">
-      <img src="assets/web/dqt-kiz-portre.png?v=5" alt="" width="64" height="64">
+      <img src="assets/web/dqt-erkek-portre.png?v=6" alt="" width="64" height="64">
+      <img src="assets/web/dqt-kiz-portre.png?v=6" alt="" width="64" height="64">
     </div>
 
     <h1 id="kapiBaslik">Bilfen <span>DigiQuest</span></h1>
