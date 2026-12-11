@@ -19,13 +19,13 @@
   max-width:none;padding:0;z-index:5;
 }
 .karakter{
-  position:absolute;bottom:0;z-index:4;height:var(--karakter-yuk);width:auto;
+  position:absolute;bottom:0;z-index:2;height:var(--karakter-yuk);width:auto;
   pointer-events:none;user-select:none;
   filter:drop-shadow(0 20px 22px rgba(15,31,75,.2));
 }
-/* Eller panonun uzerinde kalsin: kart kenarina 41px / 46px bindirilir */
-.karakter-sol{left:50%;transform:translateX(calc(-1 * var(--kart-yari) - 100% + 41px))}
-.karakter-sag{left:50%;transform:translateX(calc(var(--kart-yari) - 46px))}
+/* Kart karakterlerin onunde durur: govde kenari kartin arkasinda kalir */
+.karakter-sol{left:50%;transform:translateX(calc(-1 * var(--kart-yari) - 100% + 36px))}
+.karakter-sag{left:50%;transform:translateX(calc(var(--kart-yari) - 36px))}
 .sahne{
   display:flex;align-items:center;justify-content:center;--karakter-yuk:clamp(320px,64vh,560px);
   background:#eaf3fb url("assets/web/arka-plan.webp") center / cover no-repeat;
@@ -255,13 +255,13 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
     </div>
   </header>
 
-  <img class="karakter karakter-sol" src="assets/web/dqt-erkek.png?v=3" alt="" aria-hidden="true" width="759" height="1539">
-  <img class="karakter karakter-sag" src="assets/web/dqt-kiz.png?v=3" alt="" aria-hidden="true" width="717" height="1497">
+  <img class="karakter karakter-sol" src="assets/web/dqt-erkek.png?v=4" alt="" aria-hidden="true" width="297" height="965">
+  <img class="karakter karakter-sag" src="assets/web/dqt-kiz.png?v=4" alt="" aria-hidden="true" width="460" height="1467">
 
   <main class="kapi-kart" id="kapiKart" aria-labelledby="kapiBaslik">
     <div class="portre-ikili" aria-hidden="true">
-      <img src="assets/web/dqt-erkek-portre.png?v=3" alt="" width="64" height="64">
-      <img src="assets/web/dqt-kiz-portre.png?v=3" alt="" width="64" height="64">
+      <img src="assets/web/dqt-erkek-portre.png?v=4" alt="" width="64" height="64">
+      <img src="assets/web/dqt-kiz-portre.png?v=4" alt="" width="64" height="64">
     </div>
 
     <h1 id="kapiBaslik">Bilfen <span>DigiQuest</span></h1>
