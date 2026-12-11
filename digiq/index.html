@@ -16,18 +16,17 @@
 /* ---------- Kapıya özel ---------- */
 .sahne > .ust{
   position:absolute;inset:clamp(12px,2.2vw,22px) clamp(12px,2.6vw,30px) auto;
-  max-width:none;padding:0;z-index:4;
+  max-width:none;padding:0;z-index:5;
 }
 .karakter{
-  position:absolute;bottom:0;z-index:1;height:var(--karakter-yuk);width:auto;
+  position:absolute;bottom:0;z-index:4;height:var(--karakter-yuk);width:auto;
   pointer-events:none;user-select:none;
-  filter:drop-shadow(0 18px 26px rgba(15,31,75,.14));
-  -webkit-mask-image:linear-gradient(#000 90%, transparent 100%);
-          mask-image:linear-gradient(#000 90%, transparent 100%);
+  filter:drop-shadow(0 20px 22px rgba(15,31,75,.2));
 }
-.karakter-sol{left:50%;transform:translateX(calc(-1 * var(--kart-yari) - 100% + 46px))}
+/* Eller panonun uzerinde kalsin: kart kenarina 41px / 46px bindirilir */
+.karakter-sol{left:50%;transform:translateX(calc(-1 * var(--kart-yari) - 100% + 41px))}
 .karakter-sag{left:50%;transform:translateX(calc(var(--kart-yari) - 46px))}
-.sahne{display:flex;align-items:center;justify-content:center}
+.sahne{display:flex;align-items:center;justify-content:center;--karakter-yuk:clamp(320px,64vh,560px)}
 .kapi-kart{
   position:relative;z-index:3;width:var(--kart-en);margin:auto;
   background:var(--yuzey);
@@ -180,10 +179,13 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
 .sayfa-linkler a:hover{color:var(--lacivert-2);background:#fff}
 
 /* Mobilde yüzler kaybolmasın */
+@media (max-width:1320px){
+  .karakter{--karakter-yuk:clamp(300px,54vh,450px)}
+}
 @media (max-width:1180px){
-  .karakter{--karakter-yuk:clamp(300px,50vh,480px)}
-  .karakter-sol{transform:translateX(calc(-1 * var(--kart-yari) - 100% + 30px))}
-  .karakter-sag{transform:translateX(calc(var(--kart-yari) - 30px))}
+  .karakter{--karakter-yuk:clamp(250px,42vh,340px)}
+  .karakter-sol{transform:translateX(calc(-1 * var(--kart-yari) - 100% + 34px))}
+  .karakter-sag{transform:translateX(calc(var(--kart-yari) - 38px))}
 }
 @media (max-width:980px){
   .karakter{display:none}
@@ -246,13 +248,13 @@ html[data-tema="koyu"] .ogretmen-link{background:rgba(37,99,235,.14);border-colo
     </div>
   </header>
 
-  <img class="karakter karakter-sol" src="assets/web/ogrenci-erkek.webp" alt="" aria-hidden="true" width="292" height="900">
-  <img class="karakter karakter-sag" src="assets/web/ogrenci-kiz.webp" alt="" aria-hidden="true" width="388" height="900">
+  <img class="karakter karakter-sol" src="assets/web/dqt-erkek.png" alt="" aria-hidden="true" width="254" height="514">
+  <img class="karakter karakter-sag" src="assets/web/dqt-kiz.png" alt="" aria-hidden="true" width="243" height="500">
 
   <main class="kapi-kart" id="kapiKart" aria-labelledby="kapiBaslik">
     <div class="portre-ikili" aria-hidden="true">
-      <img src="assets/web/ogrenci-erkek-portre.webp" alt="" width="64" height="64">
-      <img src="assets/web/ogrenci-kiz-portre.webp" alt="" width="64" height="64">
+      <img src="assets/web/dqt-erkek-portre.png" alt="" width="64" height="64">
+      <img src="assets/web/dqt-kiz-portre.png" alt="" width="64" height="64">
     </div>
 
     <h1 id="kapiBaslik">Bilfen <span>DigiQuest</span></h1>
