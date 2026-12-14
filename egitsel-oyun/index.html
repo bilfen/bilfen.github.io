@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eğitsel Oyun Platformu — 3B Bilgi Yarışması</title>
+<meta name="description" content="Öğretmen hızlıca soru hazırlar, öğrenciler PIN ile 3B modlarda yarışır. Şans faktörü yoktur.">
+<style>
+  :root {
+    --cyan: #4be3ff;
+    --green: #a3ff4d;
+    --ink: #0b1020;
+    --card: rgba(255, 255, 255, .06);
+    --line: rgba(255, 255, 255, .14);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+    background:
+      radial-gradient(1100px 620px at 12% -10%, #1d3b6e 0%, transparent 62%),
+      radial-gradient(900px 560px at 92% 8%, #3a2350 0%, transparent 60%),
+      linear-gradient(180deg, #060a16 0%, #0b1020 55%, #060a16 100%);
+    color: #eaf1ff;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px 56px;
+  }
+  .kapsam { width: 100%; max-width: 980px; }
+  header { margin-bottom: 30px; }
+  .etiket {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 14px;
+    background: var(--card);
+  }
+  h1 {
+    font-size: clamp(28px, 4.4vw, 46px);
+    line-height: 1.15;
+    margin: 18px 0 12px;
+    letter-spacing: -.02em;
+  }
+  h1 span {
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .ozet {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #b9c6e0;
+    max-width: 640px;
+  }
+  .kutular {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin: 32px 0 26px;
+  }
+  .kutu {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 26px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    backdrop-filter: blur(6px);
+  }
+  .kutu h2 { font-size: 20px; }
+  .kutu p { font-size: 14px; line-height: 1.6; color: #a9b7d4; flex: 1; }
+  .buton {
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 15px 18px;
+    border-radius: 14px;
+    color: var(--ink);
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .buton:hover { transform: translateY(-2px); filter: brightness(1.07); }
+  .buton.ikincil {
+    color: #eaf1ff;
+    background: transparent;
+    border: 1px solid var(--line);
+  }
+  .adimlar {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px;
+  }
+  .adimlar h2 { font-size: 17px; margin-bottom: 14px; }
+  .adimlar ol { padding-left: 20px; display: grid; gap: 9px; }
+  .adimlar li { font-size: 14px; line-height: 1.55; color: #b9c6e0; }
+  footer {
+    margin-top: 28px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #7f8dab;
+  }
+  footer a { color: #9fb0d0; }
+</style>
+</head>
+<body>
+<main class="kapsam">
+  <header>
+    <span class="etiket">TÜBİTAK 2204-B · Eğitsel Oyun Tasarımı</span>
+    <h1>Yapay Zekâ Destekli <span>3B Eğitsel Oyun</span> Platformu</h1>
+    <p class="ozet">
+      Öğretmen konuyu yazar ya da doküman yükler, sorular hazır olur. Öğrenciler 6 haneli PIN ile
+      girer ve kule tırmanışı, uzay yarışı veya kale savunması modlarında yarışır.
+      Puan bilgi, hız ve seri ile hesaplanır; şans faktörü yoktur.
+    </p>
+  </header>
+
+  <div class="kutular">
+    <section class="kutu">
+      <h2>Öğretmen Paneli</h2>
+      <p>Soru hazırla, hazır kütüphaneden oyun seç, süreyi ayarla ve oyunu başlat. Ekranda çıkan PIN'i sınıfa ver.</p>
+      <a class="buton" href="https://egitsel-oyun-six.vercel.app/teacher">Öğretmen Girişi →</a>
+      <a class="buton ikincil" href="https://egitsel-oyun-six.vercel.app/oyunlar">Hazır Oyun Kütüphanesi</a>
+    </section>
+
+    <section class="kutu">
+      <h2>Öğrenci Girişi</h2>
+      <p>PIN kodunu ve takma adını yaz, karakterini seç, lobiye gir. Oyunu öğretmen başlatır.</p>
+      <a class="buton" href="https://egitsel-oyun-six.vercel.app/play">Oyuna Katıl →</a>
+      <a class="buton ikincil" href="https://egitsel-oyun-six.vercel.app/">Ana Sayfa</a>
+    </section>
+  </div>
+
+  <section class="adimlar">
+    <h2>Nasıl oynanır?</h2>
+    <ol>
+      <li>Öğretmen panelini açar ve oyunu başlatır.</li>
+      <li>Ekrandaki 6 haneli PIN'i öğrencilerle paylaşır.</li>
+      <li>Öğrenciler bu sayfadaki <strong>Oyuna Katıl</strong> düğmesine basar ve PIN'i yazar.</li>
+      <li>Herkes lobide görününce öğretmen oyunu başlatır. Puanlar sunucuda hesaplanır.</li>
+    </ol>
+  </section>
+
+  <footer>
+    Oyun sunucusu Vercel üzerinde çalışır. Kaynak kod:
+    <a href="https://github.com/bilfen/egitsel-oyun">github.com/bilfen/egitsel-oyun</a>
+  </footer>
+</main>
+</body>
+</html>
