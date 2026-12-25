@@ -95,9 +95,10 @@
           <ol>
             <li>Havuzda bir karta dokun. Detay penceresi açılır.</li>
             <li>“▶ Etkinliği başlat”a bas.</li>
-            <li>Etkinlik dosya ya da kod ise havuzun üstünde bir pencere açılır ve etkinlik bu pencerede çalışır.</li>
-            <li>Etkinlik bağlantı ise yeni sekmede açılır.</li>
-            <li>Pencereyi ✕ düğmesi, boş alana dokunma ya da Esc tuşu ile kapat.</li>
+            <li>Etkinlik dosya ya da kod ise yeni sekmede açılır ve tüm pencereyi kaplar.</li>
+            <li>Etkinliğin sağ üstündeki “⛶ Tam ekran” düğmesine bas. Tam ekrandan çıkmak için aynı düğmeye ya da Esc tuşuna bas.</li>
+            <li>Etkinlik bağlantı ise yine yeni sekmede oynatıcıda açılır. Sayfa gömülemezse sağ üstteki “↗ Yeni sekmede aç” bağlantısını kullan.</li>
+            <li>Etkinlik bittiğinde sekmeyi kapat.</li>
           </ol>
           <p style="margin-top:8px;font-size:.8rem;color:var(--yazi-ince)">💡 Etkinlikler tarayıcıda çalışır; ek kurulum gerekmez. İnternet bağlantısı gerekir. Bağlantı tipi etkinlik açılmazsa tarayıcının açılır pencere engelini kontrol et.</p>
         </section>
@@ -112,7 +113,7 @@
             <li><b>İçerik kaynağını seç.</b> “📄 HTML dosyası yükle”, “🔗 Bağlantı ver” ya da “✂️ Kodu yapıştır”. Dosya en fazla 5 MB olabilir.</li>
             <li><b>Yayın açılışı ve kapanışı.</b> İsteğe bağlıdır. Boş bırakırsan etkinlik onaylanınca hemen yayınlanır.</li>
             <li><b>Önizleme görselini hazırla.</b> Dosya seçince ya da kod yapıştırınca sayfa kendisi ekran görüntüsü alır. Gerekirse “📷 Oluştur”a bas ya da “🖼️ Görsel yükle” ile kendi görselini ekle.</li>
-            <li><b>“👁 Önizle” ile kontrol et.</b> Etkinlik pencere içinde açılır.</li>
+            <li><b>“👁 Önizle” ile kontrol et.</b> Etkinlik pencerede açılır; “⛶ Tam ekran” düğmesiyle büyütebilirsin.</li>
             <li><b>İzin kutusunu işaretle</b> ve <b>“💾 Etkinliği kaydet”</b>e bas.</li>
           </ol>
           <p style="margin-top:8px">Kayıt sunucuya <b>“onay bekliyor”</b> durumunda gider. Yönetici onaylayınca etkinlik havuza düşer ve öğrenciler görür. Onay süresi genellikle 2 iş günüdür. Kaydın durumunu öğretmen panelindeki “Etkinlik Yönetimi” bölümünde görürsün.</p>
@@ -122,7 +123,7 @@
           <h2>👩‍🏫 5. Öğretmen paneli</h2>
           <p>Panel <b>panel.html</b> adresindedir. Kullanıcı adı <b>admin</b> ve öğretmen şifresi ile açılır. Şifreyi zümreden al.</p>
           <ul>
-            <li><b>Tahta Etkinlikleri:</b> havuzdaki onaylı etkinlikler. Kartlarda gerçek önizleme görseli vardır. “▶ Tahtada aç” etkinliği panelin içinde başlatır.</li>
+            <li><b>Tahta Etkinlikleri:</b> havuzdaki onaylı etkinlikler. Kartlarda gerçek önizleme görseli vardır. “▶ Tahtada aç” etkinliği yeni sekmede açar.</li>
             <li><b>Etkinlik Yönetimi:</b> sunucudaki tüm kayıtlar. Durum rozeti “✓ Onaylandı” ya da “⏳ Onay bekliyor” yazar. Onay bekleyen kayıtlar listenin başında durur. “🔄 Listeyi yenile” ile listeyi güncelle.</li>
             <li><b>Etkinlik Oluştur:</b> bu tarayıcıda taslak tutar. Havuza göndermek için “➕ Etkinlik gönder” sayfasını kullan.</li>
             <li><b>Öğrenciler:</b> sınıf listesini yönet.</li>
@@ -143,7 +144,7 @@
           <details class="sss"><summary>Sınıf mı IPT mi seçmeliyim?</summary><p>İkisinden biri yeterlidir. IPT dersine giriyorsan IPT kategorisini seç. Birini seçince diğeri temizlenir; ikisini birden seçemezsin.</p></details>
           <details class="sss"><summary>Kodla girişte neden sınıf değişmiyor?</summary><p>Kodla giriş yapıldığında öğrenci yalnız kendi seviyesini görür. Sınıf değiştirmek için kapıya dönüp yeniden giriş yap.</p></details>
           <details class="sss"><summary>Kartta görsel görünmüyor, ne yapmalıyım?</summary><p>Görsel etkinlik kaydından gelir. Görsel yoksa kart renkli kapak gösterir. Görseli eksik etkinliği “➕ Etkinlik gönder” sayfasından yeniden gönder.</p></details>
-          <details class="sss"><summary>Etkinlik açılmıyor, ne yapmalıyım?</summary><p>Etkinlik bağlantı tipiyse yeni sekmede açılır; açılır pencere engelini kontrol et. Sorun sürerse etkinliği gönderen kişiye haber ver.</p></details>
+          <details class="sss"><summary>Etkinlik açılmıyor, ne yapmalıyım?</summary><p>Etkinlikler yeni sekmede açılır; açılır pencere engelini kontrol et. Bağlantı tipi etkinlik yeni sekmede boş görünürse sağ üstteki “↗ Yeni sekmede aç” bağlantısına bas. Sorun sürerse etkinliği gönderen kişiye haber ver.</p></details>
           <details class="sss"><summary>Gönderdiğim etkinlik ne zaman yayınlanır?</summary><p>Yönetici onayından sonra, genellikle 2 iş günü içinde. Durumunu paneldeki “Etkinlik Yönetimi” bölümünde görürsün.</p></details>
         </section>
       </div>
