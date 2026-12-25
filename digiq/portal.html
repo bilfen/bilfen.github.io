@@ -139,8 +139,8 @@
   if (giris) {
     var sv = DQ_seviye(giris.seviye);
     if (sv) {
-      sinif = String(sv.no);
-      if (sv.tur === 'ipt') ipt = String(sv.no);
+      if (sv.tur === 'ipt') { ipt = String(sv.no); sinif = 'tumu'; }
+      else { sinif = String(sv.no); }
       document.getElementById('karsilama').textContent =
         sv.kisa + ' için hazırlanan etkinlikler aşağıda. İyi eğlenceler!';
     }
