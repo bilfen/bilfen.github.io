@@ -21,6 +21,7 @@
   #onizlemeKat .pencere{position:relative;width:min(960px,100%);height:min(78vh,720px);background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
   #onizlemeKat iframe{width:100%;height:100%;border:0;background:#fff}
   #onizlemeKat .kapat{position:absolute;top:-14px;right:-14px;width:42px;height:42px;border-radius:50%;border:0;background:#1e293b;color:#fff;font-size:17px;cursor:pointer;z-index:2}
+  #onizlemeKat .tam-ekran{position:absolute;top:-14px;right:36px;height:42px;padding:0 14px;border-radius:999px;border:0;background:#1e293b;color:#fff;font-weight:700;font-size:.8rem;cursor:pointer;z-index:2;white-space:nowrap}
   .ge-gizli{position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;width:0;overflow:hidden}
   label.secim.izin-secim{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--cizgi);border-radius:12px;padding:10px 12px;background:var(--yuzey-duz)}
   label.secim.izin-secim input{position:static;opacity:1;width:18px;height:18px;pointer-events:auto;accent-color:#2563eb;margin-top:2px;flex:none}
@@ -196,8 +197,9 @@
 
 <div id="onizlemeKat" aria-hidden="true">
   <div class="pencere">
+    <button class="tam-ekran" id="onizlemeTam" type="button">⛶ Tam ekran</button>
     <button class="kapat" id="onizlemeKapat" title="Kapat" aria-label="Kapat">✕</button>
-    <iframe id="onizlemeFrame" title="Etkinlik önizlemesi" sandbox="allow-scripts"></iframe>
+    <iframe id="onizlemeFrame" title="Etkinlik önizlemesi" sandbox="allow-scripts allow-pointer-lock allow-popups allow-modals" allow="fullscreen; autoplay"></iframe>
   </div>
 </div>
 
@@ -419,11 +421,34 @@
   }
 
   /* -------- Önizleme -------- */
+  function onizlemeTamKapat() {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) return;
+    var c = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (!c) return;
+    try { var s = c.call(document); if (s && s.catch) s.catch(function () {}); } catch (e) {}
+  }
   function onizlemeKapat() {
+    onizlemeTamKapat();
     $('onizlemeKat').classList.remove('acik');
     $('onizlemeKat').setAttribute('aria-hidden', 'true');
     $('onizlemeFrame').removeAttribute('srcdoc');
   }
+  function onizlemeTamAc() {
+    var p = document.querySelector('#onizlemeKat .pencere');
+    if (!p) return;
+    var istek = p.requestFullscreen || p.webkitRequestFullscreen || p.msRequestFullscreen;
+    if (!istek) return;
+    try { var s = istek.call(p); if (s && s.catch) s.catch(function () {}); } catch (e) {}
+  }
+  function onizlemeTamYaz() {
+    var tam = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    $('onizlemeTam').textContent = tam ? '⤡ Tam ekrandan çık' : '⛶ Tam ekran';
+  }
+  $('onizlemeTam').addEventListener('click', function () {
+    if (document.fullscreenElement || document.webkitFullscreenElement) onizlemeTamKapat(); else onizlemeTamAc();
+  });
+  document.addEventListener('fullscreenchange', onizlemeTamYaz);
+  document.addEventListener('webkitfullscreenchange', onizlemeTamYaz);
   $('geOnizleBtn').addEventListener('click', function () {
     if (tip === 'drive') { genelHata('Bağlantı burada önizlenemez; onaylanınca yeni sekmede açılır.'); return; }
     var icerik = icerikBul();
