@@ -122,6 +122,47 @@
             <button class="btn ikincil kucuk" type="button" id="yonetimYenile">🔄 Listeyi yenile</button>
             <span class="not" id="yonetimZaman"></span>
           </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
+            <label class="alan" style="margin:0;flex:1 1 220px;min-width:180px">
+              <span class="not" style="font-size:.76rem">Etkinlik ara</span>
+              <input class="girdi" id="yonetimAra" type="search" placeholder="Etkinlik adı yaz…" autocomplete="off">
+            </label>
+            <label class="alan" style="margin:0;flex:0 1 190px">
+              <span class="not" style="font-size:.76rem">Sınıf / IPT</span>
+              <select class="girdi" id="yonetimSeviye">
+                <option value="hepsi">Tümü</option>
+                <optgroup label="Sınıflar">
+                  <option value="s1">1. sınıf</option>
+                  <option value="s2">2. sınıf</option>
+                  <option value="s3">3. sınıf</option>
+                  <option value="s4">4. sınıf</option>
+                  <option value="s5">5. sınıf</option>
+                  <option value="s6">6. sınıf</option>
+                  <option value="s7">7. sınıf</option>
+                </optgroup>
+                <optgroup label="IPT kategorileri">
+                  <option value="i2">2 IPT</option>
+                  <option value="i3">3 IPT</option>
+                  <option value="i4">4 IPT</option>
+                  <option value="i5">5 IPT</option>
+                  <option value="i6">6 IPT</option>
+                  <option value="i7">7 IPT</option>
+                </optgroup>
+                <option value="arac">Araç</option>
+              </select>
+            </label>
+            <label class="alan" style="margin:0;flex:0 1 170px">
+              <span class="not" style="font-size:.76rem">Durum</span>
+              <select class="girdi" id="yonetimDurum">
+                <option value="hepsi">Tümü</option>
+                <option value="onaylandi">Onaylandı</option>
+                <option value="bekliyor">Onay bekliyor</option>
+                <option value="reddedildi">Reddedildi</option>
+              </select>
+            </label>
+            <button class="btn ikincil kucuk" type="button" id="yonetimTemizle" style="margin-top:16px">Temizle</button>
+          </div>
+          <span class="not" id="yonetimSonuc" style="display:block;margin-top:6px"></span>
           <div class="tablo-kap">
             <table>
               <thead><tr><th>Etkinlik</th><th>Durum</th><th>Sınıf / IPT</th><th>Kaynak</th><th>Tarih</th><th>İşlem</th></tr></thead>
@@ -603,26 +644,37 @@
     return '<span class="rozet tamam">✓ Onaylandı</span>';
   }
 
-  function cizYonetim() {
+  var yonetimListe = [];
+  function yonetimEslesir(e, seviye) {
+    if (seviye === 'hepsi') return true;
+    if (seviye === 'arac') return !!e.arac;
+    var no = parseInt(seviye.slice(1), 10);
+    if (seviye.charAt(0) === 's') return e.siniflar.indexOf(no) >= 0;
+    return e.iptler.indexOf(no) >= 0;
+  }
+  function yonetimCiz() {
     var govde = document.getElementById('yonetimTablo');
-          govde.innerHTML = '<tr><td colspan="6">Etkinlikler yükleniyor…</td></tr>';
-    document.getElementById('yonetimOzet').textContent = 'Yükleniyor…';
-    return dqEtkinliklerTumu().then(function (liste) {
-      liste.sort(function (a, b) {
-        if ((a.durum === 'bekliyor') !== (b.durum === 'bekliyor')) return a.durum === 'bekliyor' ? -1 : 1;
-        return String(b.onayTarihi).localeCompare(String(a.onayTarihi));
-      });
-      var onayli = liste.filter(function (e) { return e.durum === 'onaylandi'; }).length;
-      document.getElementById('yonetimOzet').textContent =
-        liste.length + ' etkinlik · ' + onayli + ' onaylı · ' + (liste.length - onayli) + ' onay bekliyor';
-      document.getElementById('yonetimZaman').textContent =
-        'Son yenileme: ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-      govde.innerHTML = '';
-      if (!liste.length) {
-        govde.innerHTML = '<tr><td colspan="6">Havuzda kayıt yok.</td></tr>';
-        return;
-      }
-      liste.forEach(function (e) {
+    var ara = document.getElementById('yonetimAra').value.trim().toLocaleLowerCase('tr-TR');
+    var seviye = document.getElementById('yonetimSeviye').value;
+    var durum = document.getElementById('yonetimDurum').value;
+    var liste = yonetimListe.filter(function (e) {
+      if (durum !== 'hepsi' && e.durum !== durum) return false;
+      if (!yonetimEslesir(e, seviye)) return false;
+      if (ara && (String(e.ad) + ' ' + String(e.aciklama)).toLocaleLowerCase('tr-TR').indexOf(ara) < 0) return false;
+      return true;
+    });
+    var sonuc = document.getElementById('yonetimSonuc');
+    if (sonuc) {
+      sonuc.textContent = (ara || seviye !== 'hepsi' || durum !== 'hepsi')
+        ? 'Filtre sonucu: ' + liste.length + ' / ' + yonetimListe.length + ' etkinlik'
+        : '';
+    }
+    govde.innerHTML = '';
+    if (!liste.length) {
+      govde.innerHTML = '<tr><td colspan="6">' + (yonetimListe.length ? 'Bu filtreye uyan etkinlik yok.' : 'Havuzda kayıt yok.') + '</td></tr>';
+      return;
+    }
+    liste.forEach(function (e) {
         var tr = document.createElement('tr');
         tr.innerHTML = '<td><b>' + dqKacis(e.ad) + '</b><div style="font-size:.76rem;color:var(--yazi-ince)">' + dqKacis(e.aciklama) + '</div></td>' +
           '<td>' + durumRozet(e.durum) + '</td>' +
@@ -635,12 +687,40 @@
         var onayBtn = tr.querySelector('.onay-btn');
         if (onayBtn) onayBtn.addEventListener('click', function () { onayla(e); });
         govde.appendChild(tr);
+    });
+  }
+
+  function cizYonetim() {
+    var govde = document.getElementById('yonetimTablo');
+    govde.innerHTML = '<tr><td colspan="6">Etkinlikler yükleniyor…</td></tr>';
+    document.getElementById('yonetimOzet').textContent = 'Yükleniyor…';
+    return dqEtkinliklerTumu().then(function (liste) {
+      liste.sort(function (a, b) {
+        if ((a.durum === 'bekliyor') !== (b.durum === 'bekliyor')) return a.durum === 'bekliyor' ? -1 : 1;
+        return String(b.onayTarihi).localeCompare(String(a.onayTarihi));
       });
+      yonetimListe = liste;
+      var onayli = liste.filter(function (e) { return e.durum === 'onaylandi'; }).length;
+      document.getElementById('yonetimOzet').textContent =
+        liste.length + ' etkinlik · ' + onayli + ' onaylı · ' + (liste.length - onayli) + ' onay bekliyor';
+      document.getElementById('yonetimZaman').textContent =
+        'Son yenileme: ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      yonetimCiz();
     }).catch(function () {
       govde.innerHTML = '<tr><td colspan="6">Etkinlikler alınamadı. İnterneti kontrol edip yenile.</td></tr>';
       document.getElementById('yonetimOzet').textContent = 'Yüklenemedi';
     });
   }
+
+  document.getElementById('yonetimAra').addEventListener('input', yonetimCiz);
+  document.getElementById('yonetimSeviye').addEventListener('change', yonetimCiz);
+  document.getElementById('yonetimDurum').addEventListener('change', yonetimCiz);
+  document.getElementById('yonetimTemizle').addEventListener('click', function () {
+    document.getElementById('yonetimAra').value = '';
+    document.getElementById('yonetimSeviye').value = 'hepsi';
+    document.getElementById('yonetimDurum').value = 'hepsi';
+    yonetimCiz();
+  });
 
   document.getElementById('yonetimYenile').addEventListener('click', function () {
     cizYonetim();
