@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etkinlik — Bilfen DigiQuest</title>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/web/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/web/apple-touch-icon.png">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0f172a; font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  #ekran { position: fixed; inset: 0; background: #fff; }
+  #oyunCerceve { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; display: block; }
+  .ust-arac { position: absolute; top: 12px; right: 12px; z-index: 10; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .ust-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: rgba(15,23,42,.78); color: #fff; font: 700 14px/1 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; text-decoration: none; box-shadow: 0 6px 20px rgba(0,0,0,.28); backdrop-filter: blur(6px); transition: background .15s, transform .15s; }
+  .ust-btn:hover { background: rgba(15,23,42,.94); transform: scale(1.03); }
+  .ust-btn:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+  .bekleme { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 28px; text-align: center; color: #fff; background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%); }
+  .bekleme h1 { margin: 0; font-size: clamp(22px, 5vw, 34px); font-weight: 800; color: #fff; }
+  .bekleme p { margin: 0; max-width: 520px; font-size: clamp(14px, 2.5vw, 17px); line-height: 1.5; opacity: .88; color: #fff; }
+  .bekleme .donen { width: 44px; height: 44px; border-radius: 50%; border: 5px solid rgba(255,255,255,.25); border-top-color: #fff; animation: donme .9s linear infinite; }
+  .bekleme .donus { display: inline-block; padding: 12px 26px; border-radius: 14px; background: #fff; color: #1e293b; font-weight: 800; text-decoration: none; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+  .bekleme .donus:hover { background: #e2e8f0; }
+  @keyframes donme { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="ekran">
+  <iframe id="oyunCerceve" title="Etkinlik" allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen sandbox="allow-scripts allow-pointer-lock allow-popups allow-modals"></iframe>
+  <div class="ust-arac" id="ustArac" hidden>
+    <a class="ust-btn" id="yeniSekmeLink" href="#" target="_blank" rel="noopener" hidden>↗ Yeni sekmede aç</a>
+    <button type="button" class="ust-btn" id="tamEkranBtn" aria-pressed="false">⛶ Tam ekran</button>
+  </div>
+  <div class="bekleme" id="bekleme">
+    <div class="donen" aria-hidden="true"></div>
+    <h1>Etkinlik hazırlanıyor…</h1>
+    <p>Bilfen DigiQuest etkinliği yükleniyor, lütfen bekle.</p>
+  </div>
+</div>
+<script src="assets/tasarim.js?v=11"></script>
+<script>
+(function () {
+  'use strict';
+  var ekran = document.getElementById('ekran');
+  var cerceve = document.getElementById('oyunCerceve');
+  var btn = document.getElementById('tamEkranBtn');
+  var ustArac = document.getElementById('ustArac');
+  var yeniLink = document.getElementById('yeniSekmeLink');
+  var bekleme = document.getElementById('bekleme');
+
+  function tamEkranMi() {
+    return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+  }
+  function dugmeYaz() {
+    var acik = !!tamEkranMi();
+    btn.textContent = acik ? '⤡ Tam ekrandan çık' : '⛶ Tam ekran';
+    btn.setAttribute('aria-pressed', acik ? 'true' : 'false');
+  }
+  function tamEkranAc() {
+    if (tamEkranMi()) return;
+    var istek = ekran.requestFullscreen || ekran.webkitRequestFullscreen || ekran.msRequestFullscreen;
+    if (!istek) return;
+    try {
+      var sonuc = istek.call(ekran);
+      if (sonuc && sonuc.catch) sonuc.catch(function () {});
+    } catch (e) {}
+  }
+  function tamEkranKapat() {
+    var cikis = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (!cikis) return;
+    try {
+      var sonuc = cikis.call(document);
+      if (sonuc && sonuc.catch) sonuc.catch(function () {});
+    } catch (e) {}
+  }
+  btn.addEventListener('click', function () {
+    if (tamEkranMi()) tamEkranKapat(); else tamEkranAc();
+  });
+  ['fullscreenchange', 'webkitfullscreenchange', 'MSFullscreenChange'].forEach(function (ad) {
+    document.addEventListener(ad, dugmeYaz);
+  });
+  dugmeYaz();
+
+  function htmlSarmala(kod) {
+    var k = String(kod || '').trim();
+    if (!k) return '';
+    if (/<html[\s>]/i.test(k) || /<!doctype\s+html>/i.test(k)) return k;
+    return '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '</head><body>' + k + '</body></html>';
+  }
+
+  function hataGoster(baslik, mesaj) {
+    document.title = baslik + ' — Bilfen DigiQuest';
+    ustArac.hidden = true;
+    bekleme.innerHTML = '';
+    var h = document.createElement('h1');
+    h.textContent = baslik;
+    var p = document.createElement('p');
+    p.textContent = mesaj;
+    var a = document.createElement('a');
+    a.className = 'donus';
+    a.href = 'portal.html';
+    a.textContent = '← Etkinlik havuzuna dön';
+    bekleme.appendChild(h);
+    bekleme.appendChild(p);
+    bekleme.appendChild(a);
+  }
+
+  var id = '';
+  try { id = new URLSearchParams(location.search).get('id') || ''; } catch (e) {}
+  if (!id) {
+    var m = (location.hash || '').match(/^#etkinlik=(.+)$/);
+    if (m) { try { id = decodeURIComponent(m[1]); } catch (e) { id = m[1]; } }
+  }
+  id = String(id).trim().replace(/^ozel_/, '');
+
+  if (!id) {
+    hataGoster('Etkinlik bulunamadı', 'Bağlantıda etkinlik kimliği yok. Etkinlik havuzundan yeniden aç.');
+    return;
+  }
+  if (typeof window.dqEtkinlikIcerik !== 'function') {
+    hataGoster('Etkinlik açılamadı', 'Sayfa dosyaları yüklenemedi. İnterneti kontrol edip sayfayı yenile.');
+    return;
+  }
+
+  window.dqEtkinlikIcerik(id).then(function (k) {
+    if (!k || !k.icerik) {
+      hataGoster('Etkinlik içeriği bulunamadı', 'Etkinliğin içeriği bulunamadı. Öğretmenine haber ver.');
+      return;
+    }
+    var icerik = String(k.icerik).trim();
+    if (!icerik) {
+      hataGoster('Etkinlik içeriği bulunamadı', 'Etkinliğin içeriği boş görünüyor. Öğretmenine haber ver.');
+      return;
+    }
+    document.title = (k.ad || 'Etkinlik') + ' — Bilfen DigiQuest';
+    var disMi = k.tip === 'drive' || /^https?:\/\//i.test(icerik);
+    if (disMi) {
+      if (!/^https?:\/\//i.test(icerik)) {
+        hataGoster('Etkinlik açılamadı', 'Etkinliğin bağlantısı geçersiz görünüyor.');
+        return;
+      }
+      cerceve.removeAttribute('sandbox');
+      yeniLink.href = icerik;
+      yeniLink.hidden = false;
+    }
+    var gosterildi = false;
+    function goster() {
+      if (gosterildi) return;
+      gosterildi = true;
+      bekleme.hidden = true;
+      ustArac.hidden = false;
+      dugmeYaz();
+      /* Yeni sekmede kullanıcı etkinliği kalan ise tarayıcı tam ekrana izin verebilir. */
+      if (!navigator.userActivation || navigator.userActivation.isActive) tamEkranAc();
+    }
+    cerceve.addEventListener('load', goster);
+    if (disMi) cerceve.src = icerik;
+    else cerceve.srcdoc = htmlSarmala(icerik);
+    setTimeout(goster, disMi ? 6000 : 4000);
+  }).catch(function () {
+    hataGoster('Etkinlik açılamadı', 'Etkinliğe ulaşılamadı. İnterneti kontrol edip sayfayı yenile.');
+  });
+})();
+</script>
+</body>
+</html>
