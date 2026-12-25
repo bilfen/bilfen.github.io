@@ -11,11 +11,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/tasarim.css?v=7">
 <style>
-  #oynatKat{position:fixed;inset:0;z-index:150;background:rgba(8,12,24,.86);display:none;align-items:center;justify-content:center;padding:16px}
-  #oynatKat.acik{display:flex}
-  #oynatKat .pencere{position:relative;width:min(1100px,100%);height:min(84vh,780px);background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-  #oynatKat iframe{width:100%;height:100%;border:0;background:#fff}
-  #oynatKat .kapat{position:absolute;top:-14px;right:-14px;width:42px;height:42px;border-radius:50%;border:0;background:#1e293b;color:#fff;font-size:17px;cursor:pointer;z-index:2}
+
+
+
+
+
   .etkinlik-kart img{pointer-events:none}
 </style>
 </head>
@@ -366,13 +366,6 @@
   </div>
 </div>
 
-<div id="oynatKat" aria-hidden="true">
-  <div class="pencere">
-    <button class="kapat" id="oynatKapat" title="Kapat" aria-label="Kapat">✕</button>
-    <iframe id="oynatFrame" title="Etkinlik" sandbox="allow-scripts allow-pointer-lock allow-popups allow-modals"></iframe>
-  </div>
-</div>
-
 <div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
 <script src="assets/tasarim.js?v=11"></script>
 <script>
@@ -494,32 +487,11 @@
       ic + '<span class="rozet seviye">' + dqKacis(seviyeEtiket(e)) + '</span></span>';
   }
 
-  function oynatKapat() {
-    document.getElementById('oynatKat').classList.remove('acik');
-    document.getElementById('oynatKat').setAttribute('aria-hidden', 'true');
-    document.getElementById('oynatFrame').removeAttribute('srcdoc');
-  }
-  document.getElementById('oynatKapat').addEventListener('click', oynatKapat);
-  document.getElementById('oynatKat').addEventListener('click', function (ev) {
-    if (ev.target.id === 'oynatKat') oynatKapat();
-  });
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') oynatKapat(); });
-
   function etkinlikAc(e) {
-    dqBildir(e.ad + ' açılıyor…');
-    dqEtkinlikIcerik(e.id).then(function (k) {
-      if (!k || !k.icerik) { dqBildir('Etkinlik içeriği bulunamadı.'); return; }
-      var icerik = String(k.icerik).trim();
-      if (k.tip === 'drive' || /^https?:\/\//i.test(icerik)) {
-        window.open(icerik, '_blank', 'noopener');
-        return;
-      }
-      document.getElementById('oynatFrame').srcdoc = k.icerik;
-      document.getElementById('oynatKat').classList.add('acik');
-      document.getElementById('oynatKat').setAttribute('aria-hidden', 'false');
-    }).catch(function () {
-      dqBildir('Etkinlik açılamadı. İnterneti kontrol et.');
-    });
+    dqBildir(e.ad + ' yeni sekmede açılıyor…');
+    var adres = 'oynat.html?id=' + encodeURIComponent(e.id);
+    var yeni = window.open(adres, '_blank');
+    if (!yeni) location.href = adres;
   }
 
   /* ---------- Tahta etkinlikleri ---------- */
@@ -902,13 +874,24 @@
     okuyucu.readAsText(f, 'UTF-8');
     this.value = '';
   });
+  function onizlemeAc(ic) {
+    var html = /<html[\s>]/i.test(ic) || /<!doctype\s+html>/i.test(ic)
+      ? ic
+      : '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + ic + '</body></html>';
+    var ek = '<button type="button" id="__tamEkranBtn" style="position:fixed;top:12px;right:12px;z-index:2147483647;padding:10px 16px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(15,23,42,.78);color:#fff;font:700 14px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.28)">⛶ Tam ekran</button>' +
+      '<scr' + 'ipt>(function(){var b=document.getElementById("__tamEkranBtn");function t(){var a=!!(document.fullscreenElement||document.webkitFullscreenElement);b.textContent=a?"⤡ Tam ekrandan çık":"⛶ Tam ekran";}b.addEventListener("click",function(){var a=!!(document.fullscreenElement||document.webkitFullscreenElement);if(a){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else{var r=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;if(r)r.call(document.documentElement);}});document.addEventListener("fullscreenchange",t);document.addEventListener("webkitfullscreenchange",t);})();</scr' + 'ipt>';
+    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, ek + '</body>');
+    else html += ek;
+    var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    var yeni = window.open(url, '_blank');
+    if (!yeni) location.href = url;
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
   document.getElementById('duIcerikOnizle').addEventListener('click', function () {
     var ic = document.getElementById('duIcerik').value.trim();
     if (!ic) { dqBildir('Önizlenecek içerik yok.'); return; }
     if (/^https?:\/\//i.test(ic)) { window.open(ic, '_blank', 'noopener'); return; }
-    document.getElementById('oynatFrame').srcdoc = ic;
-    document.getElementById('oynatKat').classList.add('acik');
-    document.getElementById('oynatKat').setAttribute('aria-hidden', 'false');
+    onizlemeAc(ic);
   });
   function duzenleKapat() {
     document.getElementById('duzenleKat').style.display = 'none';
